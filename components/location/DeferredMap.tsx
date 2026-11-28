@@ -29,7 +29,7 @@ export function DeferredMap({ children }: { children: ReactNode }) {
   useEffect(() => {
     const element = boundary.current;
     if (!element) return;
-    if (!("IntersectionObserver" in window)) {
+    if (window.location.hash === "#ubicacion" || !("IntersectionObserver" in window)) {
       const frame = requestAnimationFrame(() => setVisible(true));
       return () => cancelAnimationFrame(frame);
     }
