@@ -1,10 +1,24 @@
 import { expect, test } from "@playwright/test";
+import robots from "../../app/robots";
+import sitemap from "../../app/sitemap";
 import { business, businessLocation } from "../../data/business.config";
 import { locales, localizedPath } from "../../i18n/config";
 import { messages } from "../../i18n/messages";
-import { businessSchema, pageMetadata } from "../../i18n/metadata";
+import { businessSchema, metadataFor, pageMetadata } from "../../i18n/metadata";
 import { googleDirectionsUrl } from "../../lib/directions";
 import { readConsultation, waLink } from "../../lib/whatsapp";
+
+test("robots, sitemap y los metadatos de las dos portadas usan el dominio de publicación", () => {
+  const origin = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://alternadorescr.com").origin;
+  expect(robots().sitemap).toBe(origin + "/sitemap.xml");
+  expect(sitemap().map(({ url }) => url)).toEqual(locales.map((locale) => origin + localizedPath(locale, "home")));
+  for (const locale of locales) {
+    const metadata = metadataFor(locale, "home");
+    expect(metadata.metadataBase).toEqual(new URL(origin));
+    expect(metadata.alternates?.canonical).toBe(localizedPath(locale, "home"));
+    expect(new URL(businessSchema(locale).url).origin).toBe(origin);
+  }
+});
 
 function form(fields: Record<string, string>) {
   const data = new FormData();
@@ -41,6 +55,9 @@ for (const locale of locales) {
   test(`${locale} publica el domicilio, horarios y metadatos localizados`, () => {
     const schema = businessSchema(locale);
     expect(schema.url).toBe(new URL(localizedPath(locale, "home"), business.website).href);
+    expect(schema["@id"]).toBe(new URL("/#taller", business.website).href);
+    expect(schema.alternateName).toBe(business.alternateName);
+    expect(new URL(schema.image).origin).toBe(new URL(business.website).origin);
     expect(schema.address.streetAddress).toBe(businessLocation.street);
     expect([schema.geo?.latitude, schema.geo?.longitude]).toEqual(businessLocation.coordinates);
     expect(schema.openingHoursSpecification).toHaveLength(business.hours.length);

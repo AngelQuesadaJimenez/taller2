@@ -10,6 +10,8 @@
 /assets/originals/
 /QA_AUDITORIA_WEB.md
 /.vercel/
+/.wrangler/
+.dev.vars*
 /.wix/
 /wix.config.json
 .env*

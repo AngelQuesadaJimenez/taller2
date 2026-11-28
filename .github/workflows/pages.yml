@@ -1,0 +1,108 @@
+name: Cloudflare Pages
+on:
+  workflow_run:
+    workflows: ["CI y despliegue"]
+    types: [completed]
+  schedule:
+    - cron: "18 13 * * *"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  preview:
+    name: Vista previa verificada
+    if: >-
+      github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      vars.PAGES_PREVIEW_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    environment:
+      name: pages-preview
+      url: ${{ steps.upload.outputs.url }}
+    timeout-minutes: 15
+    steps:
+      # El workflow y los scripts salen de la rama principal. El PR solo aporta archivos estáticos.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: ./.github/actions/upload-pages
+        id: upload
+        with:
+          token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          project: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          branch: review-${{ github.event.workflow_run.id }}
+      - name: Verificar revisión, noindex, idiomas, recursos y 404
+        env:
+          PREVIEW_URL: ${{ steps.upload.outputs.url }}
+          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          CLOUDFLARE_PAGES_HOST: ${{ steps.upload.outputs.host }}
+          RELEASE_SHA: ${{ steps.upload.outputs.revision }}
+        run: |
+          node scripts/check-domain.mjs --preview --wait
+          GITHUB_SHA="$RELEASE_SHA" SITE_SMOKE_URL="$PREVIEW_URL" node scripts/smoke.mjs
+
+  production:
+    name: Publicación del dominio oficial
+    needs: preview
+    if: >-
+      vars.PAGES_PRODUCTION_ENABLED == 'true' && github.event.workflow_run.head_branch == 'main' &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    environment:
+      name: pages-production
+      url: https://alternadorescr.com
+    timeout-minutes: 15
+    concurrency:
+      group: pages-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Confirmar revisión vigente de main
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')
+          if [[ "$current" == "$RUN_SHA" ]]; then echo "publish=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: ./.github/actions/upload-pages
+        if: steps.latest.outputs.publish == 'true'
+        id: upload
+        with:
+          token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          project: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          branch: main
+      - name: Comprobar el dominio desde el runner externo
+        if: steps.latest.outputs.publish == 'true'
+        env:
+          RELEASE_SHA: ${{ steps.upload.outputs.revision }}
+          SITE_SMOKE_URL: https://alternadorescr.com
+        run: |
+          node scripts/check-domain.mjs --wait
+          GITHUB_SHA="$RELEASE_SHA" node scripts/smoke.mjs
+
+  monitor:
+    if: github.event_name == 'schedule' && vars.PAGES_PRODUCTION_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: node scripts/check-domain.mjs

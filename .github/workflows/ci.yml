@@ -75,7 +75,7 @@ jobs:
 
   deploy:
     name: Producción en Wix
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.WIX_DEPLOY_ENABLED == 'true'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.WIX_DEPLOY_ENABLED == 'true' && vars.PAGES_PREVIEW_ENABLED != 'true' && vars.PAGES_PRODUCTION_ENABLED != 'true'
     needs: [quality, browser]
     runs-on: ubuntu-24.04
     environment: wix-production

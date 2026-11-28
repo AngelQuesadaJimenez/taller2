@@ -8,7 +8,10 @@ export function businessSchema(locale: Locale) {
   return {
     "@context": "https://schema.org",
     "@type": "AutoRepair",
+    "@id": new URL("/#taller", business.website).href,
     name: business.name,
+    alternateName: business.alternateName,
+    image: new URL(sharePhoto.src, business.website).href,
     url: new URL(localizedPath(locale, "home"), business.website).href,
     ...(businessLocation.coordinates && {
       geo: {

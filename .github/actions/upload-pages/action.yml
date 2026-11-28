@@ -1,0 +1,64 @@
+name: Publicar el artefacto aprobado en Pages
+description: Sube exclusivamente el directorio estático de la ejecución de CI seleccionada.
+inputs:
+  account:
+    required: true
+    description: ID de cuenta de Cloudflare
+  project:
+    required: true
+    description: Proyecto Pages Direct Upload
+  token:
+    required: true
+    description: Token Pages del entorno
+  branch:
+    required: true
+    description: Rama de despliegue del proyecto
+outputs:
+  url:
+    description: URL inmutable entregada por Cloudflare
+    value: ${{ steps.deploy.outputs.deployment-url }}
+  host:
+    description: Subdominio del proyecto devuelto por Cloudflare
+    value: ${{ steps.verify.outputs.host }}
+  revision:
+    description: SHA contenido en el artefacto validado por CI
+    value: ${{ steps.verify.outputs.revision }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      with:
+        name: sitio-estatico
+        path: out
+        run-id: ${{ github.event.workflow_run.id }}
+        github-token: ${{ github.token }}
+    - id: verify
+      shell: bash
+      env:
+        CF_ACCOUNT: ${{ inputs.account }}
+        CF_PROJECT: ${{ inputs.project }}
+        CF_TOKEN: ${{ inputs.token }}
+        BRANCH: ${{ inputs.branch }}
+        RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+      run: |
+        set -euo pipefail
+        [[ "$CF_ACCOUNT" =~ ^[0-9a-f]{32}$ && "$CF_PROJECT" =~ ^[a-z0-9][a-z0-9-]*$ ]]
+        [[ "$BRANCH" == main || "$BRANCH" =~ ^review-[0-9]+$ ]]
+        revision=$(cat out/release.txt)
+        [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+        if [[ "$BRANCH" == main ]]; then [[ "$revision" == "$RUN_SHA" ]]; fi
+        test -f out/es/index.html && test -f out/en/index.html && test -f out/404.html
+        test ! -e out/_worker.js && test ! -e out/functions
+        endpoint="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/$CF_PROJECT"
+        project=$(curl --fail --silent --show-error -H "Authorization: Bearer $CF_TOKEN" "$endpoint")
+        host=$(jq -er '.result | select(.production_branch == "main") | .subdomain' <<< "$project")
+        [[ "$host" =~ ^[a-z0-9-]+\.pages\.dev$ ]]
+        echo "host=$host" >> "$GITHUB_OUTPUT"
+        echo "revision=$revision" >> "$GITHUB_OUTPUT"
+    - id: deploy
+      uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd
+      with:
+        apiToken: ${{ inputs.token }}
+        accountId: ${{ inputs.account }}
+        wranglerVersion: 4.169.0
+        command: pages deploy out --project-name=${{ inputs.project }} --branch=${{ inputs.branch }} --commit-hash=${{ steps.verify.outputs.revision }} --commit-dirty=true

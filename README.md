@@ -1,6 +1,6 @@
 # Alternadores y Arrancadores Río Segundo
 
-Web comercial en español e inglés con venta y reparación de alternadores y arrancadores, catálogo, consultas por WhatsApp y mapa del taller en Alajuela. [Dominio público](https://www.alternadoresyarrancadoresrio2.com/) · [CI en GitHub](https://github.com/AngelQuesadaJimenez/taller2/actions/workflows/ci.yml)
+Web comercial en español e inglés con venta y reparación de alternadores y arrancadores, catálogo, consultas por WhatsApp y mapa del taller en Alajuela. [Estado del dominio oficial](docs/PRODUCTION_RELEASE.md) · [CI en GitHub](https://github.com/AngelQuesadaJimenez/taller2/actions/workflows/ci.yml)
 
 ## Desarrollo
 
@@ -40,23 +40,9 @@ npm test
 
 Para ejecutar las pruebas contra el export, definí `PLAYWRIGHT_BASE_URL=http://127.0.0.1:4317` con el servidor estático activo. Las comparaciones de píxeles usan Ubuntu 24.04 y el Chromium del lockfile. Aprobá el diff en GitHub antes de regenerar una referencia con `npx playwright test --project=visual --update-snapshots=changed` en ese entorno. Los PR comparan los PNG versionados y archivan el informe HTML durante siete días. Los fallos incluyen capturas y trazas.
 
-## Wix y rollback
+## Producción y rollback
 
-El dominio público está en Wix. En el panel del sitio existente, el dueño o copropietario abre **Headless Settings → Headless Migration**, inicia la migración y revisa las apps compatibles. **Copy prompt** entrega los datos de vinculación del sitio de prueba. En el `wix.config.json` local de esa vinculación, configurá `site.outputDirectory` como `./out/`. Usá como `out/` el artefacto `sitio-estatico` de los checks del PR. Con Node.js 24.22.1 o superior y la sesión de Wix activa, ejecutá `npm exec --yes --package=@wix/cli@1.2.20 -- wix preview`.
-
-En el enlace de Wix de esa vista previa comprobá `/`, `/es/` y `/en/`, los recursos y el contacto. Si la vista requiere sesión, verificá en un navegador autorizado. Revisá el formulario de reseñas y las redirecciones del sitio anterior antes de completar la transición. [Transición en Wix](https://support.wix.com/en/article/wix-headless-moving-your-site-to-a-custom-frontend) · [Vista previa con el CLI](https://dev.wix.com/docs/wix-cli/cli-for-headless/command-reference/project-commands/preview)
-
-Cuando se haya validado la vista previa y autorizado el cambio público, completá la migración en Wix. Después, configurá el Environment **wix-production** en GitHub con los identificadores de producción que indica Wix para esa vinculación.
-
-| Configuración | Valor |
-| --- | --- |
-| Variables de `wix-production` | `WIX_SITE_ID` y `WIX_APP_ID` de la vinculación real, y `SITE_SMOKE_URL` con la raíz HTTPS publicada |
-| Secreto de `wix-production` | `WIX_API_KEY` con el acceso necesario al sitio |
-| Variable del repositorio | `WIX_DEPLOY_ENABLED=true` activa la publicación al actualizar `main` |
-
-El job **Producción en Wix** publica el artefacto validado por los dos checks. Comprueba el SHA público, las portadas en español e inglés, sus secciones, el enlace de contacto y los recursos CSS y JavaScript. Solo un marcador HTTP 404 o un SHA válido distinto habilita una publicación autorizada. Una respuesta ambigua aborta el job. Las publicaciones se serializan por entorno y se omite una revisión que ya esté publicada. [CLI de Wix](https://dev.wix.com/docs/go-headless/wix-managed-headless/other-frameworks/your-own-frontend/deploy-your-own-frontend-with-the-cli) · [Variables y secretos de entorno](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
-
-Para **revertir una versión**, abrí un PR con `git revert <commit>` sobre una rama de corrección. Cuando se fusione, el pipeline validará y publicará el estado restaurado. Si necesitás revertir la transición completa hacia Headless, Wix permite **Switch back** en Headless Settings. Ese cambio restaura el frontend del Editor y elimina el frontend Headless, por lo que se reserva para esa reversión. [Reversión de Wix](https://support.wix.com/en/article/wix-headless-moving-your-site-to-a-custom-frontend#faqs)
+El dominio oficial previsto es `alternadorescr.com`, registrado en Namecheap. GitHub Actions construye y prueba el export. Cloudflare Pages Direct Upload puede publicar ese mismo artefacto en la cuenta del taller, primero en una vista previa y después en el dominio oficial. La guía documenta la activación, la protección del correo, el coste del plan Free y la recuperación de una versión anterior. [Estado y guía de producción](docs/PRODUCTION_RELEASE.md)
 
 ## Créditos y recursos
 
