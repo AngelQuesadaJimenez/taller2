@@ -444,7 +444,7 @@ test("el formulario arma mensajes de compra y reparación y omite campos vacíos
   const viewport = page.viewportSize()!;
   if (viewport.width < 768) {
     await page.setViewportSize({ ...viewport, width: 480 });
-    await expect(contact.locator(".fields")).toHaveCSS("grid-template-columns", /^\d+(\.\d+)?px$/);
+    await expect(contact.locator(".contact-form > .fields")).toHaveCSS("grid-template-columns", /^\d+(\.\d+)?px$/);
   }
   const contactMethods = contact.locator(".contact-phones");
   await expect(contactMethods.getByRole("link")).toHaveCount(3);
@@ -464,15 +464,17 @@ test("el formulario arma mensajes de compra y reparación y omite campos vacíos
   expect(alignment).toEqual(Array(3).fill({ ...alignment[0], iconOnLeft: true }));
   await expect(contactMethods.getByRole("link", { name: "Teléfono fijo 2440-2131", exact: true })).toHaveAttribute("href", "tel:+50624402131");
   const name = page.getByLabel("Nombre", { exact: true });
-  const intent = page.getByLabel("Compra o reparación");
+  const intent = contact.getByLabel(messages.es.form.intent, { exact: true });
   const component = page.getByLabel("Componente");
-  const submit = page.getByRole("button", { name: "Continuar a WhatsApp" });
+  const submit = contact.getByRole("button", { name: messages.es.form.submit });
   await name.fill("   ");
   await intent.selectOption({ label: "Reparación" });
   await component.selectOption({ label: "Arrancador" });
   await submit.click();
   await expect(page.locator("html")).not.toHaveAttribute("data-wa-url");
   await name.fill("Ana Pérez");
+  const vehicleMode = contact.getByLabel(messages.es.form.vehicleMode, { exact: true });
+  await vehicleMode.selectOption("details");
   await page.getByLabel("Marca del vehículo").fill("Toyota");
   await page.getByLabel("Modelo", { exact: true }).fill("Corolla");
   await page.getByLabel("Año", { exact: true }).fill("2016");
@@ -488,22 +490,32 @@ test("el formulario arma mensajes de compra y reparación y omite campos vacíos
 
   await intent.selectOption({ label: "Compra" });
   await component.selectOption({ label: "Alternador" });
-  await page.getByLabel("Marca del vehículo").clear();
-  await page.getByLabel("Modelo", { exact: true }).clear();
-  await page.getByLabel("Año", { exact: true }).clear();
+  await vehicleMode.selectOption("");
+  await expect(contact.locator('[name="year"]')).toBeDisabled();
   await page.getByLabel("Detalles adicionales").clear();
   await submit.click();
   const purchase = new URL((await page.locator("html").getAttribute("data-wa-url"))!);
   expect(purchase.searchParams.get("text")).toContain("la compra de un alternador");
   expect(purchase.searchParams.get("text")).not.toMatch(/Datos del vehículo|Detalles:|undefined|null/);
 
+  await vehicleMode.selectOption("plate");
   const plate = contact.getByLabel(messages.es.form.plate, { exact: true });
   await expect(plate).toHaveAccessibleDescription(messages.es.form.plateHelp);
   await plate.fill("  ABC123  ");
+  await contact.locator('[name="partNumber"]').fill("RS-QA");
   await submit.click();
   const plateMessage = new URL((await page.locator("html").getAttribute("data-wa-url"))!).searchParams.get("text");
   expect(plateMessage).toContain("la compra de un alternador");
   expect(plateMessage).toContain("Datos del vehículo:\n- Placa: ABC123");
+  expect(plateMessage).toContain("RS-QA");
+  await intent.selectOption("reparacion");
+  await expect(contact.locator('[name="partNumber"]')).toBeDisabled();
+  await vehicleMode.selectOption("details");
+  await expect(contact.getByLabel("Marca del vehículo")).toHaveValue("Toyota");
+  await submit.click();
+  const updated = new URL((await page.locator("html").getAttribute("data-wa-url"))!).searchParams.get("text");
+  expect(updated).toContain("Toyota");
+  expect(updated).not.toMatch(/RS-QA|ABC123/);
   expect(plateMessage).not.toMatch(/Marca:|Modelo:|Año:|undefined|null/);
 });
 
