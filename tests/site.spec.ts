@@ -377,7 +377,10 @@ test("la caída del proveedor plano deja la dirección y permite reintentar", as
 
 test("si falla la imagen aérea se ofrece la cartografía de calles", async ({ page }) => {
   await page.route("https://geos1.snitcr.go.cr/**", (route) => route.abort());
-  await page.goto("/#ubicacion");
+  const failedTile = page.waitForEvent("requestfailed", request => request.url().startsWith("https://geos1.snitcr.go.cr/"));
+  await page.goto("/es/#ubicacion");
+  await page.locator(".map-shell").scrollIntoViewIfNeeded();
+  await failedTile;
   await expect(page.getByRole("link", { name: "Abrir en Waze" })).toBeVisible();
   const notice = page.getByText(/imagen aérea no está disponible|mapa 3D no pudo cargar/);
   await expect(notice).toBeVisible({ timeout: 18000 });
@@ -436,10 +439,12 @@ test("el formulario arma mensajes de compra y reparación y omite campos vacíos
   await page.goto("/#contacto");
   const contact = page.locator("#contacto");
   await expect(contact.getByText(messages.es.form.requiredFields)).toBeVisible();
-  await contact.locator(".contact-form").evaluate((form) => {
-    window.scrollBy(0, form.getBoundingClientRect().top - window.innerHeight + 60);
-  });
-  await expect(page.locator(".whatsapp-bubble")).toBeHidden();
+  await expect.poll(async () => {
+    await contact.locator(".contact-form").evaluate((form) => {
+      window.scrollBy({ top: form.getBoundingClientRect().top - window.innerHeight + 60, behavior: "instant" });
+    });
+    return page.locator(".whatsapp-bubble").isHidden();
+  }).toBe(true);
   await expect(page.locator(".header-whatsapp")).toBeVisible();
   const viewport = page.viewportSize()!;
   if (viewport.width < 768) {

@@ -3,7 +3,7 @@
 import { usePreferences } from "@/components/Preferences";
 import { Layers, MapPin, Move, RotateCw, Scan, Signpost, X } from "lucide-react";
 import { Map as LibreMap, setWorkerUrl, setWorkerCount, type MapSourceDataEvent, type RasterTileSource } from "maplibre-gl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { business, businessLocation } from "@/data/business.config";
 import { lngLat, mapConfig, type MapView } from "@/data/map.config";
 import { BrandIcon } from "@/components/ui/BrandIcon";
@@ -152,18 +152,21 @@ export function BusinessMap({ view, onViewChange, onUnavailable, onReadyChange }
     }
   }, [view, readyMap, mapCamera]);
 
+  const handleTileTimeout = useEffectEvent(() => {
+    if (drawnSources.current.has(baseSource)) return;
+    if (baseSource === "streets" || !readyMap) {
+      onUnavailable("tileFailure");
+    } else {
+      setImageryError(true);
+      onViewChange("streets");
+    }
+  });
+
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (drawnSources.current.has(baseSource)) return;
-      if (baseSource === "streets" || !readyMap) {
-        onUnavailable("tileFailure");
-      } else {
-        setImageryError(true);
-        onViewChange("streets");
-      }
-    }, mapConfig.tileTimeout);
+    // Loading the map style must not restart the deadline for its first raster tile.
+    const timer = window.setTimeout(() => handleTileTimeout(), mapConfig.tileTimeout);
     return () => clearTimeout(timer);
-  }, [baseSource, readyMap, onViewChange, onUnavailable]);
+  }, [baseSource]);
 
   useEffect(() => {
     const source = readyMap?.getSource<RasterTileSource>(baseSource);
