@@ -33,6 +33,7 @@ export function WhatsAppBubble() {
         rootMargin: margins.map((value) => Math.round(value) + "px").join(" "),
       });
       areas.forEach((area) => observer?.observe(area));
+      document.querySelectorAll("[data-whatsapp-clearance]").forEach((area) => observer?.observe(area));
     }
 
     watchCorner();

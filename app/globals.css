@@ -599,47 +599,115 @@ main :where(section, article, div)[id] { scroll-margin-top: var(--space-2); }
 .service-photo { min-width: 0; aspect-ratio: 4 / 3; overflow: hidden; background: var(--photo-background); }
 .service-photo .photo-frame, .service-photo .automotive-photo, .service-photo img { height: 100%; }
 .service-photo img { object-fit: cover; }
-.section-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
-
-.repair-cases { display: grid; gap: var(--space-3); }
-.repair-case {
-  display: grid;
-  grid-template-columns: minmax(0, .27fr) minmax(0, .73fr);
-  gap: var(--space-3);
-  align-items: start;
-  padding: clamp(var(--space-2), 2vw, var(--space-4));
+.repair-gallery .section-eyebrow {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--accent-on-tint);
+  font: 700 var(--text-xs)/1.4 var(--body-font);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
-.repair-case h3 { padding-block-start: var(--space-05); font-size: var(--text-card); letter-spacing: var(--tracking-tight); }
-.repair-more { margin-block-start: var(--space-3); border: 1px solid var(--glass-border); border-radius: var(--radius-medium); }
+.repair-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(var(--space-4), 3vw, var(--space-7));
+}
+.repair-gallery figure { min-inline-size: 0; margin: 0; }
+.repair-photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-medium);
+  background: var(--photo-background);
+}
+.repair-lead .repair-photo { border-radius: var(--radius-large); }
+.repair-photo:focus-visible { outline-offset: 2px; }
+.repair-photo-icon {
+  display: grid;
+  position: absolute;
+  inset: var(--space-1) var(--space-1) auto auto;
+  width: var(--space-5);
+  height: var(--space-5);
+  place-items: center;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-round);
+  color: var(--text);
+  background: var(--surface);
+  pointer-events: none;
+}
+.repair-stage {
+  display: block;
+  color: var(--muted);
+  font: 700 var(--text-xs)/1.5 var(--body-font);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.repair-stage--after { color: var(--accent-on-tint); }
+.repair-caption strong { display: block; margin-top: var(--space-05); font: 650 var(--text-lead)/1.25 var(--heading-font); }
+.repair-lead figcaption { margin-top: var(--space-3); }
+.repair-lead figcaption strong { font-size: var(--text-card); letter-spacing: var(--tracking-tight); }
+.repair-rail { display: grid; gap: var(--space-3); }
+.repair-rail figure {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  align-items: center;
+  gap: clamp(var(--space-2), 1.8vw, var(--space-4));
+}
+.repair-rail figure + figure { border-top: 1px solid var(--glass-border); padding-top: var(--space-3); }
+.repair-more { margin-block: var(--space-4); border-block: 1px solid var(--glass-border); }
 .repair-more summary {
+  display: list-item;
+  width: fit-content;
   min-height: var(--control-height);
-  padding: var(--space-15) var(--space-2);
+  padding: var(--space-15) var(--space-05);
+  color: var(--text-soft);
   cursor: pointer;
   font-size: var(--text-sm);
   font-weight: 650;
 }
 .repair-more summary::marker { color: var(--accent); }
-.repair-more > .repair-cases { padding: var(--space-2); }
-.repair-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
-.repair-comparison figure { overflow: hidden; margin: 0; border: 1px solid var(--glass-border); border-radius: var(--radius-small); }
-.repair-comparison figcaption { padding: var(--space-05) var(--space-1); color: var(--text-soft); font-size: var(--text-sm); font-weight: 650; }
-.repair-comparison figure:last-child figcaption { color: var(--accent-hover); }
-.repair-photo { display: block; position: relative; }
-.repair-photo:focus-visible { outline-offset: -3px; z-index: 1; }
-.repair-photo-icon {
-  position: absolute;
-  inset: var(--space-05) var(--space-05) auto auto;
-  display: grid;
-  place-items: center;
-  min-inline-size: 2rem;
-  min-block-size: 2rem;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-small);
-  color: var(--text);
-  background: var(--surface);
-  pointer-events: none;
+.repair-cases, .repair-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.repair-cases { gap: var(--space-4); padding-block: var(--space-1) var(--space-4); }
+.repair-case h3 { margin-bottom: var(--space-2); font-size: var(--text-lead); }
+.repair-comparison figcaption { margin-top: var(--space-1); }
+.glass-panel.repair-inquiry {
+  --panel-background: linear-gradient(115deg, var(--glass-option-active), transparent 52%), var(--glass-default);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: clamp(var(--space-35), 2.5vw, var(--space-6));
+  box-shadow: var(--shadow);
 }
-.repair-photo:hover .repair-photo-icon { color: var(--accent); border-color: var(--accent); }
+.repair-inquiry h3 { font-size: var(--text-card); letter-spacing: var(--tracking-tight); }
+.repair-inquiry p { margin-top: var(--space-05); color: var(--muted); }
+.repair-inquiry .button { flex-shrink: 0; min-block-size: var(--control-height-large); }
+@media (hover: hover) and (pointer: fine) {
+  .repair-photo:hover .repair-photo-icon { color: var(--accent-on-tint); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .repair-photo img, .repair-inquiry .app-icon, .repair-inquiry .button { transition: transform var(--duration-hover) var(--easing), background-color var(--duration-hover) var(--easing); }
+  .repair-inquiry .button:active { transform: scale(var(--motion-press)); }
+  @media (hover: hover) and (pointer: fine) {
+    .repair-photo:hover img { transform: scale(1.015); }
+    .repair-inquiry .button:hover .app-icon { transform: translateX(var(--motion-shift)); }
+  }
+}
+@screen tablet {
+  .repair-spread { grid-template-columns: minmax(0, 1fr); }
+  .repair-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .repair-rail figure { display: block; }
+  .repair-rail figure + figure { border: 0; padding: 0; }
+  .repair-rail figcaption { margin-top: var(--space-1); }
+}
+@media (max-width: 600px) {
+  .repair-rail, .repair-cases { grid-template-columns: minmax(0, 1fr); }
+  .repair-rail figure { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+  .repair-rail figcaption { margin: 0; }
+  .repair-rail figure + figure { border-top: 1px solid var(--glass-border); padding-top: var(--space-3); }
+  .glass-panel.repair-inquiry { flex-direction: column; align-items: stretch; gap: var(--space-3); }
+}
 .legal-content a, .form-feedback a { text-decoration: underline; text-underline-offset: .2em; }
 
 .process-panel { padding: clamp(var(--space-3), 3.25vw, var(--space-6)); }
