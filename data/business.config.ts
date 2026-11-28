@@ -81,6 +81,7 @@ const landline = { display: "2440-2131", tel: "+50624402131" } as const;
 export const business = {
   name: businessLocation.name,
   tradeName,
+  alternateName: "Taller y Repuestos Eléctricos " + district,
   shortName: "RS",
   phones: [mobilePhone, landline],
   voice: { mobile: mobilePhone, landline },
@@ -112,7 +113,7 @@ export const business = {
     { id: "weekdays", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "07:00", closes: "17:00" },
     { id: "saturday", days: ["Saturday"], opens: "07:00", closes: "12:00" },
   ],
-  website: process.env.NEXT_PUBLIC_SITE_URL || "https://www.alternadoresyarrancadoresrio2.com",
+  website: process.env.NEXT_PUBLIC_SITE_URL || "https://alternadorescr.com",
 } as const;
 
 export const mapTiles = {
