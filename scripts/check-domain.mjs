@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { basename } from "node:path";
+import { setTimeout } from "node:timers/promises";
 
 const production = "https://alternadorescr.com";
 const httpsWww = "https://www.alternadorescr.com";
@@ -102,9 +103,22 @@ export async function checkDomain(preview, env = process.env, fetcher = fetch) {
 
 async function main() {
   const args = process.argv.slice(2);
-  assert.ok(!args.length || (args.length === 1 && args[0] === "--preview"), "Uso: node scripts/check-domain.mjs [--preview]");
+  assert.ok(args.every(arg => ["--preview", "--wait"].includes(arg)), "Uso: node scripts/check-domain.mjs [--preview] [--wait]");
   const preview = args.includes("--preview");
-  await checkDomain(preview);
+  const attempts = args.includes("--wait") ? 25 : 1;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      await checkDomain(preview);
+      break;
+    } catch (error) {
+      // Fresh Pages hostnames can resolve before their edge certificates are serving.
+      const code = error.cause?.cause?.code;
+      const provisioning = ["ENOTFOUND", "EAI_AGAIN", "ECONNRESET", "ERR_SSL_SSLV3_ALERT_HANDSHAKE_FAILURE", "ERR_TLS_CERT_ALTNAME_INVALID"].includes(code);
+      if (!provisioning || attempt === attempts) throw error;
+      console.log("Esperando que el proveedor complete DNS y TLS (" + code + ").");
+      await setTimeout(12000);
+    }
+  }
   console.log(preview ? "Vista previa de Pages, idiomas, noindex y 404 verificados." :
     "Dominio, HTTPS, redirecciones, idiomas, indexación, sitemap y 404 verificados.");
 }

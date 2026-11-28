@@ -46,7 +46,7 @@ jobs:
           CLOUDFLARE_PAGES_HOST: ${{ steps.upload.outputs.host }}
           RELEASE_SHA: ${{ steps.upload.outputs.revision }}
         run: |
-          node scripts/check-domain.mjs --preview
+          node scripts/check-domain.mjs --preview --wait
           GITHUB_SHA="$RELEASE_SHA" SITE_SMOKE_URL="$PREVIEW_URL" node scripts/smoke.mjs
 
   production:
@@ -94,8 +94,8 @@ jobs:
           RELEASE_SHA: ${{ steps.upload.outputs.revision }}
           SITE_SMOKE_URL: https://alternadorescr.com
         run: |
+          node scripts/check-domain.mjs --wait
           GITHUB_SHA="$RELEASE_SHA" node scripts/smoke.mjs
-          node scripts/check-domain.mjs
 
   monitor:
     if: github.event_name == 'schedule' && vars.PAGES_PRODUCTION_ENABLED == 'true'

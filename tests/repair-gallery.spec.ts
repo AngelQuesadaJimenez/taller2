@@ -39,11 +39,13 @@ for (const locale of ["es", "en"] as const) {
           }
           expect(await gallery.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-          await inquiry.scrollIntoViewIfNeeded();
           await expect.poll(() => inquiry.evaluate(link => {
+            // Measure the link at the current breakpoint after centering it in the same layout pass.
+            link.scrollIntoView({ behavior: "instant", block: "center", inline: "nearest" });
             const rect = link.getBoundingClientRect();
-            return rect.height >= 44 && link.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
-          })).toBe(true);
+            const target = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+            return { touchSize: rect.height >= 44, receivesPointer: link.contains(target) };
+          })).toEqual({ touchSize: true, receivesPointer: true });
         });
       }
 
