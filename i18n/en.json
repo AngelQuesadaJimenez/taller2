@@ -317,8 +317,9 @@
       "description": "We’re in Río Segundo, Alajuela. Find the shop on the map and get directions."
     },
     "contact": {
-      "title": "Contact the shop",
-      "description": "Share your vehicle details and tell us whether you need a replacement part or a repair."
+      "eyebrow": "Having trouble?",
+      "title": "Tell us what’s happening",
+      "description": "Describe the fault or the part you need so the shop can help."
     },
     "viewServices": "Explore services",
     "viewPhoto": "Enlarge photo",
@@ -397,7 +398,10 @@
   },
   "form": {
     "name": "Name",
-    "intent": "Purchase or repair",
+    "namePlaceholder": "Your name",
+    "vehicleMode": "Vehicle identification",
+    "selectVehicleMode": "Choose a method (optional)",
+    "intent": "Inquiry type",
     "part": "Part",
     "plate": "License plate (optional)",
     "plateHelp": "If you only have the license plate, share it as a reference so the shop can review your inquiry.",
@@ -414,10 +418,10 @@
     "yearExample": "E.g. 2016",
     "yearHelp": "Enter a four-digit year",
     "detailsPlaceholder": "Tell us what part you need or what problem you’ve noticed.",
-    "notice": "The form prepares a message for you to review and send in WhatsApp.",
-    "requiredFields": "Enter your name, the type of inquiry, and the part. The other fields are optional.",
+    "notice": "You can review your message in WhatsApp before sending it.",
+    "requiredFields": "Name, inquiry type, and part are required.",
     "directContact": "If the form is unavailable, use one of the WhatsApp links in this section.",
-    "submit": "Continue to WhatsApp",
+    "submit": "Start inquiry on WhatsApp",
     "ready": "Your message is ready.",
     "review": "Review it in WhatsApp",
     "invalidName": "Enter your name.",

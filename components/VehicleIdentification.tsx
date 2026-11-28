@@ -7,11 +7,34 @@ import { AppIcon } from "@/components/ui/AppIcon";
 
 const modes = ["plate", "details"] as const;
 
-export function VehicleIdentification({ yearErrorId }: { yearErrorId?: string }) {
+export function VehicleIdentification({ yearErrorId, compact = false }: { yearErrorId?: string; compact?: boolean }) {
   const { t } = usePreferences();
   const copy = t.vehicleIdentification;
   const group = useId();
   const [mode, setMode] = useState<typeof modes[number]>();
+
+  const fields = modes.map(option => (
+    <fieldset key={option} id={group + "-" + option} aria-label={copy[option]}
+      className={compact ? "contact-vehicle-fields field-wide" : "vehicle-mode-fields"}
+      hidden={mode !== option} disabled={mode !== option}>
+      <div className={option === "details" ? "fields vehicle-details-fields" : "fields"}>
+        {option === "details" ? <VehicleDetailsFields yearErrorId={yearErrorId} /> : <VehiclePlateField />}
+      </div>
+    </fieldset>
+  ));
+
+  if (compact) return (
+    <>
+      <label><span id={group + "-label"}>{t.form.vehicleMode}</span>
+        <select name="vehicleMode" value={mode ?? ""} aria-labelledby={group + "-label"} aria-controls={group + "-plate " + group + "-details"}
+          onChange={event => setMode(modes.find(option => option === event.currentTarget.value))}>
+          <option value="">{t.form.selectVehicleMode}</option>
+          {modes.map(option => <option key={option} value={option}>{copy[option]}</option>)}
+        </select>
+      </label>
+      {fields}
+    </>
+  );
 
   return (
     <fieldset className="vehicle-identification">
@@ -26,12 +49,7 @@ export function VehicleIdentification({ yearErrorId }: { yearErrorId?: string })
           </label>
         ))}
       </div>
-      <fieldset id={group + "-plate"} className="vehicle-mode-fields" hidden={mode !== "plate"} disabled={mode !== "plate"}>
-        <div className="fields"><VehiclePlateField /></div>
-      </fieldset>
-      <fieldset id={group + "-details"} className="vehicle-mode-fields" hidden={mode !== "details"} disabled={mode !== "details"}>
-        <div className="fields vehicle-details-fields"><VehicleDetailsFields yearErrorId={yearErrorId} /></div>
-      </fieldset>
+      {fields}
     </fieldset>
   );
 }

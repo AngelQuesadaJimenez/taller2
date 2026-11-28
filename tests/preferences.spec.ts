@@ -111,6 +111,7 @@ test("las preferencias conservan el mapa, el formulario y el ancla al cambiar y 
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
   await expect(canvas).toHaveAttribute("data-test-persist", "yes");
 
+  await page.getByLabel(en.form.vehicleMode, { exact: true }).selectOption("details");
   await page.getByLabel(en.form.year, { exact: true }).fill("12");
   await page.getByRole("button", { name: en.form.submit }).click();
   await expect(page.locator("#contacto").getByRole("alert")).toHaveText(en.form.invalidYear);
