@@ -44,7 +44,7 @@ export const photos = {
 
 export const repairs = [
   {
-    id: "land-cruiser", component: "arrancador", featured: true,
+    id: "land-cruiser", component: "arrancador", featured: "lead",
     before: photo("land-cruiser-antes", 854, 590, [320, 640, 854]),
     after: photo("land-cruiser-despues", 854, 590, [320, 640, 854]),
   },
@@ -54,7 +54,7 @@ export const repairs = [
     after: photo("lexus-despues", 854, 650, [320, 640, 854]),
   },
   {
-    id: "audi-q5", component: "alternador", featured: true,
+    id: "audi-q5", component: "alternador", featured: "support",
     before: photo("audi-q5-antes", 832, 728, [360, 640, 832]),
     after: photo("audi-q5-despues", 832, 728, [360, 640, 832]),
   },
