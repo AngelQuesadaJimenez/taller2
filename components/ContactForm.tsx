@@ -3,9 +3,7 @@
 import { useId, useState, useSyncExternalStore, type FormEvent } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { usePreferences } from "@/components/Preferences";
-import { VehicleDetailsFields } from "@/components/VehicleDetailsFields";
 import { VehicleIdentification } from "@/components/VehicleIdentification";
-import { VehiclePlateField } from "@/components/VehiclePlateField";
 import { AppIcon } from "@/components/ui/AppIcon";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Button } from "@/components/ui/Button";
@@ -31,6 +29,7 @@ export function ContactForm({ context, formId }: ContactFormProps) {
   const errorId = id + "-error";
   const [prepared, setPrepared] = useState<ReturnType<typeof readConsultation>>(null);
   const [error, setError] = useState<ValidationError | null>(null);
+  const [purchase, setPurchase] = useState(false);
   const yearErrorId = error === "invalidYear" ? errorId : undefined;
   const messageUrl = prepared && (!service || prepared.intent === service.intent) ? waLink(prepared, locale) : null;
   const repair = service?.intent === "reparacion";
@@ -72,10 +71,11 @@ export function ContactForm({ context, formId }: ContactFormProps) {
       {!context && (
         <>
           <label>{copy.name}
-            <input name="name" {...validationProps("invalidName")} autoComplete="name" required pattern={".*\\S.*"} maxLength={100} />
+            <input name="name" {...validationProps("invalidName")} autoComplete="name" placeholder={copy.namePlaceholder} required pattern={".*\\S.*"} maxLength={100} />
           </label>
           <label><span id={id + "-intent"}>{copy.intent}</span>
-            <select name="intent" aria-labelledby={id + "-intent"} {...validationProps("invalidIntent")} defaultValue="" required>
+            <select name="intent" aria-labelledby={id + "-intent"} {...validationProps("invalidIntent")} defaultValue="" required
+              onChange={event => setPurchase(event.currentTarget.value === "compra")}>
               <option value="" disabled>{copy.selectIntent}</option>
               {serviceIntents.map(({ id }) => <option key={id} value={id}>{copy[id]}</option>)}
             </select>
@@ -87,28 +87,26 @@ export function ContactForm({ context, formId }: ContactFormProps) {
               <option value={undecidedComponent.id}>{t.parts.orientacion.singular}</option>
             </select>
           </label>
-          <VehiclePlateField />
+          <VehicleIdentification compact yearErrorId={yearErrorId} />
         </>
       )}
-      {!context && <VehicleDetailsFields yearErrorId={yearErrorId} />}
       {service && (
         <label>{detail.engine}
           <input name="engine" placeholder={detail.engineExample} maxLength={80} />
         </label>
       )}
-      {context && (
-        <label className={service ? undefined : "field-wide"}>{detail.partNumber}
-          <input name="partNumber" placeholder={detail.partExample} maxLength={100} />
-        </label>
-      )}
+      <label className={context ? (service ? undefined : "field-wide") : "contact-part-number field-wide"} hidden={!context && !purchase}>
+        {detail.partNumber}
+        <input name="partNumber" placeholder={detail.partExample} maxLength={100} disabled={!context && !purchase} />
+      </label>
       <label className="field-wide">{repair ? detail.problem : copy.description}
-        <textarea name="description" rows={context ? 2 : 4} maxLength={700} placeholder={repair ? detail.problemExample : copy.detailsPlaceholder} />
+        <textarea name="description" rows={context ? 2 : 3} maxLength={700} placeholder={repair ? detail.problemExample : copy.detailsPlaceholder} />
       </label>
     </div>
   );
 
   return (
-    <form id={formId} className={"contact-form" + (context ? " service-inquiry" : "")} onSubmit={onSubmit}
+    <form id={formId} className={"contact-form" + (context ? " service-inquiry" : " contact-form--general")} onSubmit={onSubmit}
       aria-describedby={context ? undefined : notice} method="post" noValidate onChange={() => { setError(null); setPrepared(null); }}>
       {context ? (
         <>
@@ -120,14 +118,12 @@ export function ContactForm({ context, formId }: ContactFormProps) {
         </>
       ) : (
         <>
-          <p className="form-field-instructions">{copy.requiredFields}</p>
           {fields}
-        </>
-      )}
-      {!context && (
-        <>
+          <p className="form-field-instructions">{copy.requiredFields}</p>
+          <Button type="submit" variant="primary" className="contact-submit" disabled={!interactive}>
+            <BrandIcon brand="whatsapp" /> {copy.submit}
+          </Button>
           <p id={notice}>{interactive ? copy.notice : copy.directContact}</p>
-          <Button type="submit" variant="whatsapp" disabled={!interactive}><BrandIcon brand="whatsappFilled" /> {copy.submit}</Button>
         </>
       )}
       {error && !yearErrorId && <p role="alert" id={errorId} className="form-error">{copy[error]}</p>}

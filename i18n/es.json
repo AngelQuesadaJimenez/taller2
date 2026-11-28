@@ -317,8 +317,9 @@
       "description": "Estamos en Río Segundo, Alajuela. Ubicá el taller en el mapa y consultá las indicaciones para llegar."
     },
     "contact": {
-      "title": "Consultá con el taller",
-      "description": "Pasanos los datos de tu vehículo y contanos si necesitás una pieza o una reparación."
+      "eyebrow": "¿Tenés una falla?",
+      "title": "Cuéntenos qué está pasando",
+      "description": "Describí la falla o el repuesto que buscás para que el taller pueda orientarte."
     },
     "viewServices": "Explorar servicios",
     "viewPhoto": "Ampliar fotografía",
@@ -394,7 +395,10 @@
   },
   "form": {
     "name": "Nombre",
-    "intent": "Compra o reparación",
+    "namePlaceholder": "Tu nombre",
+    "vehicleMode": "Identificación del vehículo",
+    "selectVehicleMode": "Elegí un método (opcional)",
+    "intent": "Tipo de consulta",
     "part": "Componente",
     "plate": "Placa del vehículo (opcional)",
     "plateHelp": "Si solo tenés la placa, compartila como referencia para que el taller pueda revisar tu consulta.",
@@ -411,10 +415,10 @@
     "yearExample": "Ej. 2016",
     "yearHelp": "Escribí el año con cuatro dígitos",
     "detailsPlaceholder": "Contanos qué pieza buscás o qué problema notaste.",
-    "notice": "El formulario prepara el mensaje para que lo revisés y lo enviés en WhatsApp.",
-    "requiredFields": "Completá tu nombre, el tipo de consulta y el componente. Los demás campos son opcionales.",
+    "notice": "Podés revisar el mensaje en WhatsApp antes de enviarlo.",
+    "requiredFields": "Nombre, tipo de consulta y componente son obligatorios.",
     "directContact": "Si el formulario no está disponible, usá uno de los enlaces de WhatsApp de esta sección.",
-    "submit": "Continuar a WhatsApp",
+    "submit": "Iniciar consulta por WhatsApp",
     "ready": "Tu mensaje está listo.",
     "review": "Revisalo en WhatsApp",
     "invalidName": "Escribí tu nombre.",

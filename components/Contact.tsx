@@ -10,7 +10,6 @@ import { AppIcon } from "@/components/ui/AppIcon";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { GlassSection } from "@/components/ui/GlassSection";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 
 function ContactMethod({ href, label, number, icon, newTab }: {
   href: string;
@@ -20,36 +19,36 @@ function ContactMethod({ href, label, number, icon, newTab }: {
   newTab?: boolean;
 }) {
   return (
-    <GlassPanel variant="interactive" className="contact-method">
-      <span className="contact-method-icon">{icon}</span>
-      <a className="contact-method-main" href={href} target={newTab ? "_blank" : undefined} rel={newTab ? "noopener noreferrer" : undefined}>
-        <span>{label}</span>
-        <strong>{number}</strong>
-      </a>
-    </GlassPanel>
+    <a className="contact-method" href={href} target={newTab ? "_blank" : undefined} rel={newTab ? "noopener noreferrer" : undefined}>
+      <span className="contact-method-icon" aria-hidden="true">{icon}</span>
+      <span className="contact-method-main"><span>{label}</span><strong>{number}</strong></span>
+    </a>
   );
 }
 
 export function Contact() {
   const { t, locale } = usePreferences();
   const { landline } = business.voice;
+  const copy = t.home.contact;
 
   return (
-    <GlassSection id="contacto" variant="feature" aria-labelledby="contacto-titulo">
-      <div className="wrap contact-layout">
-        <div>
-          <SectionHeading id="contacto-titulo" {...t.home.contact} />
-          <div className="contact-phones" data-reveal="group">
-            {[business.whatsapp, business.whatsappSecondary].map(({ number, display }) => (
-              <ContactMethod key={number} href={waLink(undefined, locale, number)} newTab label="WhatsApp" number={display}
-                icon={<BrandIcon brand="whatsapp" />} />
-            ))}
-            <ContactMethod href={"tel:" + landline.tel} label={t.common.landline} number={landline.display}
-              icon={<AppIcon icon={Phone} size="large" />} />
-          </div>
+    <GlassSection id="contacto" aria-labelledby="contacto-titulo">
+      <GlassPanel variant="elevated" className="wrap contact-layout">
+        <header className="section-heading contact-intro" data-reveal="item">
+          <span className="contact-eyebrow">{copy.eyebrow}</span>
+          <h2 id="contacto-titulo">{copy.title}</h2>
+          <p>{copy.description}</p>
+        </header>
+        <ContactForm />
+        <div className="contact-phones">
+          {[business.whatsapp, business.whatsappSecondary].map(({ number, display }) => (
+            <ContactMethod key={number} href={waLink(undefined, locale, number)} newTab label="WhatsApp" number={display}
+              icon={<BrandIcon brand="whatsapp" />} />
+          ))}
+          <ContactMethod href={"tel:" + landline.tel} label={t.common.landline} number={landline.display}
+            icon={<AppIcon icon={Phone} />} />
         </div>
-        <GlassPanel variant="elevated"><ContactForm /></GlassPanel>
-      </div>
+      </GlassPanel>
     </GlassSection>
   );
 }
