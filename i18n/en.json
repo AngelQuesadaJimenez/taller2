@@ -294,11 +294,19 @@
       "description": "Contact us about the replacement part or repair you need.",
       "gallery": {
         "label": "Alternator and starter photos",
-        "previous": "Previous photo",
-        "next": "Next photo",
-        "pause": "Pause rotation",
-        "play": "Start rotation",
-        "angles": { "oblique": "Angled view", "front": "Front view", "side": "Side view" }
+        "showPhoto": "Show photo",
+        "descriptions": {
+          "lightStarter": "Turns the engine to start the vehicle.",
+          "lightAlternator": "Supplies power and charges the battery.",
+          "heavyStarter": "For starting heavy machinery engines.",
+          "heavyAlternator": "Supplies power to the electrical system of heavy machinery."
+        },
+        "categories": {
+          "lightStarter": "Light vehicle starter",
+          "lightAlternator": "Light vehicle alternator",
+          "heavyStarter": "Heavy equipment/machinery starter",
+          "heavyAlternator": "Heavy equipment/machinery alternator"
+        }
       }
     },
     "services": {
@@ -526,11 +534,11 @@
   "hours": {
     "weekdays": {
       "day": "Monday–Friday",
-      "display": "7:00 a.m. – 5:00 p.m."
+      "display": "7:30 a.m. – 5:00 p.m."
     },
     "saturday": {
       "day": "Saturday",
-      "display": "7:00 a.m. – noon"
+      "display": "7:30 a.m. – noon"
     }
   },
   "directions": {

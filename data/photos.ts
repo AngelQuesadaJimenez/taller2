@@ -28,11 +28,10 @@ export const catalogPhotos = {
 };
 
 export const heroPhotos = [
-  { asset: catalogPhotos.toyotaOblique, product: "toyota-lexus", angle: "oblique" },
-  { asset: catalogPhotos.toyotaSide, product: "toyota-lexus", angle: "side" },
-  { asset: catalogPhotos.catOblique, product: "cat-mit", angle: "oblique" },
-  { asset: catalogPhotos.catFront, product: "cat-mit", angle: "front" },
-  { asset: catalogPhotos.catSide, product: "cat-mit", angle: "side" },
+  { asset: photo("portada-rs-alternador-maquinaria", 1280, 960, [320, 640, 960, 1280], { avif: true }), category: "heavyAlternator" },
+  { asset: photo("portada-rs-arrancador-negro", 1280, 960, [320, 640, 960, 1280], { avif: true }), category: "heavyStarter" },
+  { asset: photo("portada-rs-alternador-5831", 1280, 960, [320, 640, 960, 1280], { avif: true }), category: "lightAlternator" },
+  { asset: photo("portada-rs-arrancador-plata", 1280, 960, [320, 640, 960, 1280], { avif: true }), category: "lightStarter" },
 ] as const;
 
 export const photos = {

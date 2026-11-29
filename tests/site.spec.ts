@@ -36,7 +36,7 @@ test("portada responsive, imágenes, navegación y carga diferida", async ({ pag
   const hero = page.locator("#inicio");
   await expect(hero.locator(".hero-intro")).toHaveText("Consultá por el repuesto o la reparación que necesitás.");
   const image = hero.locator("picture img");
-  await expect(image).toHaveAttribute("src", /\/photos\/toyota-frente-480\.webp$/);
+  await expect(image).toHaveAttribute("src", /\/photos\/portada-rs-alternador-maquinaria-1280\.webp$/);
   await expect(image).toHaveAttribute("fetchpriority", "high");
   await expect(image).toHaveJSProperty("complete", true);
   expect(await image.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0);
@@ -75,7 +75,7 @@ test("portada responsive, imágenes, navegación y carga diferida", async ({ pag
   await expect(footer.getByRole("link", { name: "Cómo llegar" })).toHaveAttribute("href", "#ubicacion");
   await expect(footer.getByText(messages.es.hours.weekdays.display, { exact: true })).toBeVisible();
   const facebook = footer.getByRole("link", { name: "Facebook del taller" });
-  await expect(facebook).toHaveAttribute("href", "https://www.facebook.com/TalleryRepuestoselectricosRio2/");
+  await expect(facebook).toHaveAttribute("href", "https://www.facebook.com/share/1GUrrLmPvG/?mibextid=wwXIfr");
   await expect(facebook.locator("img")).toHaveAttribute("src", "/brands/facebook.png");
   const instagram = footer.getByRole("link", { name: "Instagram del taller" });
   await expect(instagram).toHaveAttribute("href", "https://www.instagram.com/alternadoresyarrancadores_rio2/");
@@ -136,41 +136,32 @@ test("el submenú Glass se puede usar con teclado y lleva a la ficha elegida", a
   await expect(page.locator("html")).not.toHaveCSS("overflow-y", "hidden");
 });
 
-test("el carrusel muestra distintos ángulos y permite iniciar o pausar la rotación", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.clock.install();
-  await page.goto("/es/");
-  const copy = messages.es.home.hero.gallery;
-  const gallery = page.getByRole("figure", { name: copy.label });
-  const photo = gallery.getByRole("img");
-  const play = gallery.getByRole("button", { name: copy.play, exact: true });
-  const next = gallery.getByRole("button", { name: copy.next, exact: true });
-  const previous = gallery.getByRole("button", { name: copy.previous, exact: true });
-
-  await expect(photo).toHaveAccessibleName("Alternador Toyota / Lexus · Vista en ángulo");
-  await expect(play).toBeVisible();
-  await page.clock.fastForward(7000);
-  await expect(photo).toHaveAccessibleName("Alternador Toyota / Lexus · Vista en ángulo");
-
-  await next.click();
-  await expect(photo).toHaveAccessibleName("Alternador Toyota / Lexus · Vista lateral");
-  await previous.press("Enter");
-  await expect(photo).toHaveAccessibleName("Alternador Toyota / Lexus · Vista en ángulo");
-  await previous.press("Enter");
-  await expect(photo).toHaveAccessibleName("Arrancador CAT/MIT · Vista lateral");
-  await next.click();
-
-  await play.click();
-  await page.mouse.move(0, 0);
-  const pause = gallery.getByRole("button", { name: copy.pause, exact: true });
-  await expect(pause).toBeVisible();
-  await page.clock.fastForward(7000);
-  await expect(photo).toHaveAccessibleName("Alternador Toyota / Lexus · Vista lateral");
-  await pause.click();
-  await page.mouse.move(0, 0);
-  await page.clock.fastForward(7000);
-  await expect(photo).toHaveAccessibleName("Alternador Toyota / Lexus · Vista lateral");
-});
+for (const locale of ["es", "en"] as const) {
+  test("el carrusel de portada recorre las cuatro fotos en " + locale, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.clock.install();
+    await page.goto("/" + locale + "/");
+    const copy = messages[locale].home.hero.gallery;
+    const gallery = page.getByRole("figure", { name: copy.label });
+    const dots = gallery.getByRole("button");
+    await expect(dots).toHaveCount(4);
+    const photo = gallery.getByRole("img");
+    const order = ["heavyAlternator", "heavyStarter", "lightAlternator", "lightStarter"] as const;
+    const sources = new Set<string | null>();
+    for (const [i, category] of order.entries()) {
+      await dots.nth(i).click();
+      await expect(dots.nth(i)).toHaveAttribute("aria-current", "true");
+      await expect(photo).toHaveAccessibleName(copy.categories[category]);
+      await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+      sources.add(await photo.getAttribute("src"));
+    }
+    expect(sources.size).toBe(4);
+    await dots.last().press("ArrowRight");
+    await page.clock.fastForward(7000);
+    await expect(dots.first()).toBeFocused();
+    await expect(dots.first()).toHaveAttribute("aria-current", "true");
+  });
+}
 
 test("la leyenda del mapa abre y cierra con el teclado", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

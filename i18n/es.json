@@ -294,11 +294,19 @@
       "description": "Consultá por el repuesto o la reparación que necesitás.",
       "gallery": {
         "label": "Fotos de alternadores y arrancadores",
-        "previous": "Foto anterior",
-        "next": "Foto siguiente",
-        "pause": "Pausar la rotación",
-        "play": "Iniciar la rotación",
-        "angles": { "oblique": "Vista en ángulo", "front": "Vista frontal", "side": "Vista lateral" }
+        "showPhoto": "Ver fotografía",
+        "descriptions": {
+          "lightStarter": "Pone en marcha el motor del vehículo.",
+          "lightAlternator": "Suministra energía y carga la batería.",
+          "heavyStarter": "Para el arranque de motores de maquinaria.",
+          "heavyAlternator": "Suministra energía al sistema eléctrico de la maquinaria."
+        },
+        "categories": {
+          "lightStarter": "Arrancador vehículo liviano",
+          "lightAlternator": "Alternador vehículo liviano",
+          "heavyStarter": "Arrancador equipo pesado/maquinaria",
+          "heavyAlternator": "Alternador equipo pesado/maquinaria"
+        }
       }
     },
     "services": {
@@ -526,11 +534,11 @@
   "hours": {
     "weekdays": {
       "day": "Lunes a viernes",
-      "display": "7:00 a. m. – 5:00 p. m."
+      "display": "7:30 a. m. – 5:00 p. m."
     },
     "saturday": {
       "day": "Sábado",
-      "display": "7:00 a. m. – 12:00 m."
+      "display": "7:30 a. m. – 12:00 m."
     }
   },
   "directions": {
