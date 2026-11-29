@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowUpRight, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import { usePreferences } from "@/components/Preferences";
-import { WhatsAppCTA } from "@/components/WhatsAppCTA";
+import { ContactChannels } from "@/components/ContactChannels";
 import { business, businessLocation } from "@/data/business.config";
 import { navigation } from "@/data/site-content";
 import { AppIcon } from "@/components/ui/AppIcon";
@@ -32,17 +32,7 @@ export function Footer({ copyrightYear }: { copyrightYear: number }) {
           </nav>
           <section className="footer-column" data-reveal="item" aria-labelledby="footer-contact-title">
             <h2 id="footer-contact-title">{t.nav.labels.contacto}</h2>
-            <ul className="footer-list">
-              <li><a href={"tel:" + business.voice.mobile.tel} aria-label={common.call + " " + business.voice.mobile.display}>
-                <AppIcon icon={Phone} size="small" />{business.voice.mobile.display}
-              </a></li>
-              <li><a href={"tel:" + business.voice.landline.tel} aria-label={common.landline + " " + business.voice.landline.display}>
-                <AppIcon icon={Phone} size="small" />{business.voice.landline.display}
-              </a></li>
-            </ul>
-            <WhatsAppCTA variant="glass" className="footer-whatsapp">
-              <span>WhatsApp <span className="whitespace-nowrap">{business.whatsapp.display}</span></span>
-            </WhatsAppCTA>
+            <div className="footer-phones"><ContactChannels /></div>
             <div className="footer-socials">
               {business.socials.map(({ brand, label, url }) => (
                 <GlassButton key={brand} href={url} target="_blank" rel="noopener noreferrer" variant="glass" size="icon"

@@ -932,8 +932,10 @@ main :where(section, article, div)[id] { scroll-margin-top: var(--space-2); }
 }
 .footer-list svg, .footer-address svg, .footer-directions svg { flex: none; color: var(--accent-hover); }
 .footer-list a:hover, .footer-meta a:hover { color: var(--text); text-decoration: underline; text-underline-offset: .22em; }
-.footer-whatsapp, .footer-directions { margin-block-start: var(--space-1); padding-inline: var(--space-2); }
-.footer-whatsapp .brand-icon { inline-size: var(--icon-regular); block-size: var(--icon-regular); }
+.footer-directions { margin-block-start: var(--space-1); padding-inline: var(--space-2); }
+.footer-phones { display: grid; }
+.footer-phones .contact-method-main { flex-direction: column; }
+.footer-phones .contact-method-icon { color: var(--accent-hover); }
 .footer-socials { display: flex; gap: var(--space-1); margin-block-start: var(--space-1); }
 .footer-socials .brand-icon { inline-size: var(--space-5); block-size: var(--space-5); }
 .footer-address { display: flex; align-items: baseline; gap: var(--space-1); font-style: normal; }
