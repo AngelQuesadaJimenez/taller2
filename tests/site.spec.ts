@@ -414,6 +414,7 @@ test.describe("contacto sin JavaScript", () => {
 });
 
 test("el formulario arma mensajes de compra y reparación y omite campos vacíos", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
     window.open = (url) => {
       document.documentElement.dataset.waUrl = String(url);
@@ -424,9 +425,7 @@ test("el formulario arma mensajes de compra y reparación y omite campos vacíos
   const contact = page.locator("#contacto");
   await expect(contact.getByText(messages.es.form.requiredFields)).toBeVisible();
   await expect(contact.getByRole("button", { name: messages.es.form.submit })).toBeEnabled();
-  await contact.locator(".contact-form").evaluate((form) => {
-    form.scrollIntoView({ block: "center", behavior: "instant" });
-  });
+  await expect(contact.locator(".contact-form")).toBeInViewport();
   await expect(page.locator(".whatsapp-bubble")).toBeHidden({ timeout: 12000 });
   await expect(page.locator(".header-whatsapp")).toBeVisible();
   const viewport = page.viewportSize()!;
