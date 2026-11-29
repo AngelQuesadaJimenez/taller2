@@ -3,7 +3,7 @@
 import { usePreferences } from "@/components/Preferences";
 import { Layers, MapPin, Move, RotateCw, Scan, Signpost, X } from "lucide-react";
 import { Map as LibreMap, setWorkerUrl, setWorkerCount, type MapSourceDataEvent, type RasterTileSource } from "maplibre-gl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { business, businessLocation } from "@/data/business.config";
 import { lngLat, mapConfig, type MapView } from "@/data/map.config";
 import { BrandIcon } from "@/components/ui/BrandIcon";
@@ -41,7 +41,7 @@ export function BusinessMap({ view, onViewChange, onUnavailable, onReadyChange }
   const businessTrigger = useRef<HTMLButtonElement>(null);
   const instance = useRef<LibreMap | null>(null);
   const introduced = useRef(false);
-  const appliedView = useRef<MapView>("oblique");
+  const appliedView = useRef<MapView>("streets");
   const drawnSources = useRef(new Set<string>());
   const [readyMap, setReadyMap] = useState<LibreMap | null>(null);
   const [styled, setStyled] = useState(false);
@@ -72,7 +72,7 @@ export function BusinessMap({ view, onViewChange, onUnavailable, onReadyChange }
         style: mapStyle(target),
         center: lngLat(animateIntro ? businessLocation.areaCenter : camera.center),
         zoom: animateIntro ? camera.contextZoom : camera.zoom,
-        ...(animateIntro ? { pitch: 0, bearing: 0 } : cameraAngle("oblique")),
+        ...(animateIntro ? { pitch: 0, bearing: 0 } : cameraAngle("streets")),
         minZoom: camera.minZoom,
         maxZoom: camera.maxZoom,
         maxPitch: 65,
@@ -88,7 +88,7 @@ export function BusinessMap({ view, onViewChange, onUnavailable, onReadyChange }
       return () => cancelAnimationFrame(frame);
     }
     instance.current = map;
-    appliedView.current = "oblique";
+    appliedView.current = "streets";
     let interacted = false;
     function trackInput() {
       if (!introduced.current) interacted = true;
@@ -115,9 +115,9 @@ export function BusinessMap({ view, onViewChange, onUnavailable, onReadyChange }
     map.on("zoomend", () => setZoom(map.getZoom()));
     map.on("webglcontextlost", () => onUnavailable("lost"));
     map.once("idle", () => {
-      if (!animateIntro || interacted || introduced.current || !drawnSources.current.has("imagery") || map.getZoom() !== camera.contextZoom) return;
+      if (!animateIntro || interacted || introduced.current || !drawnSources.current.has("streets") || map.getZoom() !== camera.contextZoom) return;
       introduced.current = true;
-      mapCamera.playIntroAnimation("oblique");
+      mapCamera.playIntroAnimation("streets");
     });
     const observer = new ResizeObserver(() => map.resize());
     observer.observe(target);
@@ -140,7 +140,7 @@ export function BusinessMap({ view, onViewChange, onUnavailable, onReadyChange }
   }, [readyMap, copy, gestures]);
 
   useEffect(() => {
-    if (!readyMap) return;
+    if (!readyMap || !mapConfig.imagery) return;
     const streets = view === "streets";
     readyMap.setLayoutProperty(layers.imagery, "visibility", streets ? "none" : "visible");
     readyMap.setLayoutProperty(layers.focusMask, "visibility", streets ? "none" : "visible");
@@ -152,18 +152,21 @@ export function BusinessMap({ view, onViewChange, onUnavailable, onReadyChange }
     }
   }, [view, readyMap, mapCamera]);
 
+  const handleTileTimeout = useEffectEvent(() => {
+    if (drawnSources.current.has(baseSource)) return;
+    if (baseSource === "streets" || !readyMap) {
+      onUnavailable("tileFailure");
+    } else {
+      setImageryError(true);
+      onViewChange("streets");
+    }
+  });
+
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (drawnSources.current.has(baseSource)) return;
-      if (baseSource === "streets" || !readyMap) {
-        onUnavailable("tileFailure");
-      } else {
-        setImageryError(true);
-        onViewChange("streets");
-      }
-    }, mapConfig.tileTimeout);
+    // Loading the map style must not restart the deadline for its first raster tile.
+    const timer = window.setTimeout(() => handleTileTimeout(), mapConfig.tileTimeout);
     return () => clearTimeout(timer);
-  }, [baseSource, readyMap, onViewChange, onUnavailable]);
+  }, [baseSource]);
 
   useEffect(() => {
     const source = readyMap?.getSource<RasterTileSource>(baseSource);
@@ -250,7 +253,7 @@ export function BusinessMap({ view, onViewChange, onUnavailable, onReadyChange }
       <div ref={viewport} className={"map-viewport " + (expanded ? "map-viewport--expanded" : "")}>
         <GlassInfoBadge className="map-caption" icon={<AppIcon icon={MapPin} />}
           title={businessLocation.district + ", " + businessLocation.province}
-          detail={view === "streets" ? copy.streetMap : (mapConfig.imagery.custom ? copy.providerImage : copy.aerialImage)} />
+          detail={view === "streets" ? copy.streetMap : copy.providerImage} />
         <div ref={container} className="map-canvas map-canvas--3d" aria-label={copy.region} role="region" inert={!interactive} />
         {!interactive && <MapSkeleton label={styled ? t.mapLoading.tiles : t.mapLoading.style} />}
         {readyMap && hasTiles && (

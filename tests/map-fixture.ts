@@ -9,7 +9,7 @@ const labels = Buffer.from([0x1a, 0x17, 0x0a, 0x13, ...new TextEncoder().encode(
 export const test = base.extend<{ mapTiles: void }>({
   mapTiles: [async ({ context }, run) => {
     const raster = await readFile(resolve("tests/fixtures/map-tile.png"));
-    await context.route(/^https:\/\/(?:geos1\.snitcr\.go\.cr|tile\.openstreetmap\.org)\//, (route) => {
+    await context.route(/^https:\/\/tile\.openstreetmap\.org\//, (route) => {
       return route.fulfill({ headers: cors, contentType: "image/png", body: raster });
     });
     await context.route("https://tiles.openfreemap.org/**", (route) => {

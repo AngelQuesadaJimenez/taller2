@@ -24,12 +24,12 @@ export function DeferredMap({ children }: { children: ReactNode }) {
   const [failed, setFailed] = useState(false);
   const [usable, setUsable] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [view, setView] = useState<MapView>("oblique");
+  const [view, setView] = useState<MapView>("streets");
 
   useEffect(() => {
     const element = boundary.current;
     if (!element) return;
-    if (!("IntersectionObserver" in window)) {
+    if (window.location.hash === "#ubicacion" || !("IntersectionObserver" in window)) {
       const frame = requestAnimationFrame(() => setVisible(true));
       return () => cancelAnimationFrame(frame);
     }
@@ -76,7 +76,7 @@ export function DeferredMap({ children }: { children: ReactNode }) {
     setStreetMap(null);
     setMap(null);
     setUsable(false);
-    setView("oblique");
+    setView("streets");
     setAttempt((value) => value + 1);
   }
 
@@ -84,7 +84,7 @@ export function DeferredMap({ children }: { children: ReactNode }) {
     <div className="location-layout">
       <div className="map-shell" ref={boundary}>
         <div className="map-display-controls">
-          <MapViewSelector view={view} onChange={setView} available={usable && !fallback} />
+          {mapConfig.imagery && !fallback && <MapViewSelector view={view} onChange={setView} available={usable} />}
           <MapLegend />
         </div>
         {fallback

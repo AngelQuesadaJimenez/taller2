@@ -243,9 +243,9 @@ test("el mapa espera la cartografía y mantiene los controles reservados durante
   await page.emulateMedia({ reducedMotion: "reduce" });
   let release!: () => void;
   const pending = new Promise<void>((resolve) => { release = resolve; });
-  await page.route("**/Ortofoto1k/wms?**", async (route) => {
+  await page.route("https://tile.openstreetmap.org/**", async (route) => {
     await pending;
-    await route.fulfill({ path: "public/photos/taller-alternador-detalle-320.webp", contentType: "image/webp" });
+    await route.fulfill({ path: "tests/fixtures/map-tile.png", contentType: "image/png", headers: { "access-control-allow-origin": "*" } });
   });
   try {
     await page.goto("/es/#ubicacion", { waitUntil: "domcontentloaded" });
@@ -253,13 +253,11 @@ test("el mapa espera la cartografía y mantiene los controles reservados durante
     await expect(canvas).toBeAttached();
     const loading = page.locator(".map-viewport .map-skeleton");
     await expect(loading).toBeVisible();
-    const oblique = page.getByRole("button", { name: messages.es.views.oblique });
-    await expect(oblique).toBeDisabled();
+    await expect(page.getByRole("button", { name: messages.es.views.oblique })).toHaveCount(0);
     await expect(page.getByRole("button", { name: messages.es.map.rotate })).toHaveCount(0);
     const size = await page.locator(".map-viewport").boundingBox();
     release();
     await expect(loading).toHaveCount(0, { timeout: 10000 });
-    await expect(oblique).toBeEnabled();
     await expect(page.getByRole("button", { name: messages.es.map.rotate })).toBeVisible();
     expect((await page.locator(".map-viewport").boundingBox())?.height).toBe(size?.height);
   } finally {

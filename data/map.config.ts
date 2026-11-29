@@ -3,20 +3,13 @@ import { businessLocation, mapTiles, type Coordinates } from "./business.config"
 
 export type MapView = "oblique" | "aerial" | "streets";
 
-const officialOrtho = "https://geos1.snitcr.go.cr/Ortofoto1k/wms"
-  + "?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=ortofoto2017_1000&STYLES="
-  + "&FORMAT=image%2Fjpeg&SRS=EPSG%3A3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}";
-
-const imageryAttribution = process.env.NEXT_PUBLIC_MAP_IMAGERY_ATTRIBUTION;
-const customImagery = imageryAttribution && process.env.NEXT_PUBLIC_MAP_IMAGERY_URL;
+const imageryUrl = process.env.NEXT_PUBLIC_MAP_IMAGERY_URL?.trim();
+const imageryAttribution = process.env.NEXT_PUBLIC_MAP_IMAGERY_ATTRIBUTION?.trim();
 
 export const mapConfig = {
-  imagery: {
-    url: customImagery || officialOrtho,
-    attribution: customImagery && imageryAttribution || '<a href="https://www.snitcr.go.cr/servicios_ogc_completo">IGN / Registro Nacional · Ortofoto 2015–2018</a>',
-    custom: Boolean(customImagery),
-    maxZoom: 19,
-  },
+  imagery: imageryUrl && imageryAttribution
+    ? { url: imageryUrl, attribution: imageryAttribution, maxZoom: 19 }
+    : null,
   streets: mapTiles,
   labels: {
     tiles: "https://tiles.openfreemap.org/planet",

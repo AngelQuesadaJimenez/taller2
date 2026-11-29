@@ -1,4 +1,4 @@
-import type { ExpressionSpecification, StyleSpecification } from "maplibre-gl";
+import type { ExpressionSpecification, LayerSpecification, SourceSpecification, StyleSpecification } from "maplibre-gl";
 import type { FeatureCollection, LineString, Polygon } from "geojson";
 import { businessLocation } from "@/data/business.config";
 import { lngLat, mapConfig, propertyFocusMask } from "@/data/map.config";
@@ -43,30 +43,38 @@ export function mapStyle(element: HTMLElement): StyleSpecification {
   const styles = getComputedStyle(element);
   const color = (name: string) => styles.getPropertyValue(name).trim();
 
+  const { imagery } = mapConfig;
+  const aerialSources: Record<string, SourceSpecification> = imagery ? {
+    imagery: {
+      type: "raster", tiles: [imagery.url], tileSize: 256,
+      maxzoom: imagery.maxZoom, attribution: imagery.attribution,
+    },
+    labels: {
+      type: "vector", url: mapConfig.labels.tiles, attribution: mapConfig.labels.attribution,
+    },
+  } : {};
+
   return {
     version: 8,
-    glyphs: mapConfig.labels.glyphs,
+    ...(imagery && { glyphs: mapConfig.labels.glyphs }),
     sources: {
-      imagery: {
-        type: "raster", tiles: [mapConfig.imagery.url], tileSize: 256,
-        maxzoom: mapConfig.imagery.maxZoom, attribution: mapConfig.imagery.attribution,
-      },
+      ...aerialSources,
       streets: {
         type: "raster", tiles: [mapConfig.streets.url], tileSize: 256,
         maxzoom: mapConfig.streets.maxZoom, attribution: mapConfig.streets.attribution,
-      },
-      labels: {
-        type: "vector", url: mapConfig.labels.tiles, attribution: mapConfig.labels.attribution,
       },
       references: { type: "geojson", data: referenceData },
       route: { type: "geojson", data: { type: "FeatureCollection", features: [] }, lineMetrics: true },
     },
     layers: [
       { id: "map-background", type: "background", paint: { "background-color": color("--map-base") } },
-      { id: layers.imagery, type: "raster", source: "imagery", paint: { "raster-fade-duration": 100 } },
-      { id: layers.streets, type: "raster", source: "streets", layout: { visibility: "none" } },
+      { id: layers.streets, type: "raster", source: "streets" },
+      ...(imagery ? [{
+        id: layers.imagery, type: "raster", source: "imagery", layout: { visibility: "none" },
+        paint: { "raster-fade-duration": 100 },
+      } satisfies LayerSpecification] : []),
       {
-        id: layers.focusMask, type: "fill", source: "references",
+        id: layers.focusMask, type: "fill", source: "references", layout: { visibility: "none" },
         filter: ["==", ["get", "kind"], "focus-mask"],
         paint: { "fill-color": color("--map-mask"), "fill-opacity": mapConfig.focus.maskOpacity },
       },
@@ -88,16 +96,16 @@ export function mapStyle(element: HTMLElement): StyleSpecification {
         layout: { "line-cap": "round", "line-join": "round" },
         paint: { "line-color": color("--map-access"), "line-width": 1.8, "line-opacity": 0.85 },
       },
-      {
+      ...(imagery ? [{
         id: layers.labels, type: "symbol", source: "labels", "source-layer": "transportation_name", minzoom: 15,
         filter: ["!", ["in", ["downcase", streetName], ["literal", accessStreetNames]]],
         layout: {
-          "symbol-placement": "line", "symbol-spacing": 260, "text-font": [mapConfig.labels.font],
+          visibility: "none", "symbol-placement": "line", "symbol-spacing": 260, "text-font": [mapConfig.labels.font],
           "text-field": streetName,
           "text-size": ["interpolate", ["linear"], ["zoom"], 15, 11, 18, 15],
         },
         paint: { "text-color": color("--map-label"), "text-halo-color": color("--map-outline"), "text-halo-width": 2 },
-      },
+      } satisfies LayerSpecification] : []),
       {
         id: layers.routeOutline, type: "line", source: "route",
         layout: { "line-cap": "round", "line-join": "round" },
