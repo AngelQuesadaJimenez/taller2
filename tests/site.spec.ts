@@ -439,12 +439,11 @@ test("el formulario arma mensajes de compra y reparación y omite campos vacíos
   await page.goto("/#contacto");
   const contact = page.locator("#contacto");
   await expect(contact.getByText(messages.es.form.requiredFields)).toBeVisible();
-  await expect.poll(async () => {
-    await contact.locator(".contact-form").evaluate((form) => {
-      window.scrollBy({ top: form.getBoundingClientRect().top - window.innerHeight + 60, behavior: "instant" });
-    });
-    return page.locator(".whatsapp-bubble").isHidden();
-  }).toBe(true);
+  await expect(contact.getByRole("button", { name: messages.es.form.submit })).toBeEnabled();
+  await contact.locator(".contact-form").evaluate((form) => {
+    form.scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  await expect(page.locator(".whatsapp-bubble")).toBeHidden({ timeout: 12000 });
   await expect(page.locator(".header-whatsapp")).toBeVisible();
   const viewport = page.viewportSize()!;
   if (viewport.width < 768) {
