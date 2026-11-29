@@ -61,11 +61,17 @@ test("portada responsive, imágenes, navegación y carga diferida", async ({ pag
   for (const { id } of navigation) {
     await expect(footerNav.getByRole("link", { name: messages.es.nav.labels[id], exact: true })).toHaveAttribute("href", "#" + id);
   }
-  const footerWhatsApp = footer.getByRole("link", { name: "WhatsApp 8939-1999" });
-  await expect(footerWhatsApp).toHaveAttribute("href", /^https:\/\/wa\.me\/50689391999/);
-  await expect(footerWhatsApp.getByText(business.whatsapp.display, { exact: true })).toHaveCSS("white-space", "nowrap");
-  await expect(footer.getByRole("link", { name: /2440-2131/ })).toHaveAttribute("href", "tel:+50624402131");
-  await expect(footer.getByRole("link", { name: "Llamadas al taller 8939-1999", exact: true })).toHaveAttribute("href", "tel:+50689391999");
+  const phones = footer.locator(".footer-phones");
+  await expect(phones.getByRole("link")).toHaveCount(3);
+  for (const channel of [business.whatsapp, business.whatsappSecondary]) {
+    const link = phones.getByRole("link", { name: "WhatsApp " + channel.display, exact: true });
+    await expect(link).toHaveAttribute("href", new RegExp("^https://wa\\.me/" + channel.number + "\\?"));
+    await expect(link.locator("img")).toHaveAttribute("src", "/brands/whatsapp.webp");
+    await expect(link.locator("strong")).toHaveCSS("white-space", "nowrap");
+  }
+  const landline = phones.getByRole("link", { name: /2440-2131/ });
+  await expect(landline).toHaveAttribute("href", "tel:+50624402131");
+  await expect(landline.locator("svg")).toHaveCount(1);
   await expect(footer.getByRole("link", { name: "Cómo llegar" })).toHaveAttribute("href", "#ubicacion");
   await expect(footer.getByText(messages.es.hours.weekdays.display, { exact: true })).toBeVisible();
   const facebook = footer.getByRole("link", { name: "Facebook del taller" });
