@@ -32,7 +32,7 @@ test("portada responsive, imágenes, navegación y carga diferida", async ({ pag
   await expect(brand.locator(".brand-isotype")).toHaveCSS("mask-image", /rs-silueta-dorado\.png/);
   await expect(brand.locator(".brand-isotype")).toHaveAttribute("aria-hidden", "true");
   await expect(page.getByRole("contentinfo").locator(".brand-name")).toHaveText(business.tradeName);
-  await expect(page.locator("main")).not.toContainText(/Calle Coricaf[eé]/i);
+  await expect(page.locator("#ubicacion")).toContainText(/calle Coricafé/i);
   const hero = page.locator("#inicio");
   await expect(hero.locator(".hero-intro")).toHaveText("Consultá por el repuesto o la reparación que necesitás.");
   const image = hero.locator("picture img");
