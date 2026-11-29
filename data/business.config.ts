@@ -106,12 +106,12 @@ export const business = {
     ],
   },
   socials: [
-    { brand: "facebook", label: "Facebook", url: "https://www.facebook.com/TalleryRepuestoselectricosRio2/" },
+    { brand: "facebook", label: "Facebook", url: "https://www.facebook.com/share/1GUrrLmPvG/?mibextid=wwXIfr" },
     { brand: "instagram", label: "Instagram", url: "https://www.instagram.com/alternadoresyarrancadores_rio2/" },
   ],
   hours: [
-    { id: "weekdays", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "07:00", closes: "17:00" },
-    { id: "saturday", days: ["Saturday"], opens: "07:00", closes: "12:00" },
+    { id: "weekdays", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "07:30", closes: "17:00" },
+    { id: "saturday", days: ["Saturday"], opens: "07:30", closes: "12:00" },
   ],
   website: process.env.NEXT_PUBLIC_SITE_URL || "https://alternadorescr.com",
 } as const;

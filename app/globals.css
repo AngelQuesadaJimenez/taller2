@@ -345,7 +345,7 @@ main :where(section, article, div)[id] { scroll-margin-top: var(--space-2); }
 }
 .hero-content {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr);
+  grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
   align-items: center;
   gap: clamp(var(--space-5), 5vw, 4.5rem);
   padding-block: var(--hero-space);
@@ -390,51 +390,62 @@ main :where(section, article, div)[id] { scroll-margin-top: var(--space-2); }
 .hero-access svg { color: var(--accent); }
 .hero-access span { color: var(--muted); font-weight: 500; }
 .hero-access:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: .2em; }
-.hero-visual {
+.hero-visual { inline-size: 100%; min-inline-size: 0; margin: 0; justify-self: center; }
+.hero-gallery-stage {
   position: relative;
-  isolation: isolate;
-  min-inline-size: 0;
-  margin: 0 var(--space-1) var(--space-1) 0;
-}
-.hero-visual::before {
-  position: absolute;
-  z-index: -1;
-  inset: var(--space-1) calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) var(--space-1);
-  border: 1px solid var(--process-node-border);
-  border-radius: var(--radius-large);
-  content: "";
-}
-.hero-visual .photo-frame {
-  max-block-size: 28.5rem;
   overflow: hidden;
+  aspect-ratio: 4 / 3;
+  touch-action: pan-y pinch-zoom;
+  background: var(--photo-background);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-large);
   box-shadow: var(--shadow-elevated);
 }
+@media (max-width: 879px) {
+  .hero-content { grid-template-columns: minmax(0, 1fr); }
+  .hero-visual { max-inline-size: 37.5rem; }
+}
+.hero-gallery-slide { position: absolute; inset: 0; }
+.hero-gallery-slide[aria-hidden="true"] { pointer-events: none; }
+.hero-gallery-slide + .hero-gallery-slide:not(:has(.photo-skeleton)) { animation: gallery-crossfade 240ms ease-out; }
+@keyframes gallery-crossfade { from { opacity: 0; } to { opacity: 1; } }
+.hero-gallery-slide + .hero-gallery-slide:has(.photo-skeleton) { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-gallery-slide + .hero-gallery-slide:not(:has(.photo-skeleton)) { animation: none; }
+}
 .hero-visual .automotive-photo { position: absolute; inset: 0; }
 .hero-visual .automotive-photo img { height: 100%; object-fit: contain; }
-.hero-gallery-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin-block-start: var(--space-1);
-  padding: var(--space-1);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-medium);
-  background: var(--surface);
-}
-.hero-gallery-caption {
+.hero-gallery-caption { text-align: center; margin-block-start: var(--space-2); }
+.hero-gallery-caption strong { display: block; color: var(--text); font-size: 1.125rem; }
+.hero-gallery-caption p { color: var(--text-soft); font-size: var(--text-sm); margin-block: .25rem 0; }
+.hero-gallery-dots { display: flex; justify-content: center; }
+.hero-gallery-dots button {
   display: grid;
-  color: var(--text-soft);
-  font-size: var(--text-sm);
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
 }
-.hero-gallery-caption strong { color: var(--text); }
-.hero-gallery-controls {
-  display: flex;
-  gap: var(--space-05);
-  margin-inline-start: auto;
+.hero-gallery-dots button::before {
+  content: "";
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.hero-gallery-dots button[aria-current]::before {
+  inline-size: 12px;
+  block-size: 12px;
+  background: var(--accent);
+}
+.hero-gallery-dots button:focus-visible { outline: 2px solid var(--accent); outline-offset: -5px; }
+@media (max-width: 420px) {
+  .hero-gallery-caption strong { min-block-size: 2lh; align-content: center; }
+  .hero-gallery-caption p { min-block-size: 2lh; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero h1, .hero-intro { animation: hero-arrival var(--duration-reveal) var(--easing) both; }
@@ -1022,7 +1033,6 @@ main :where(section, article, div)[id] { scroll-margin-top: var(--space-2); }
 
 @screen mobile {
   .hero-content { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-5) var(--space-6); }
-  .hero-visual .photo-frame { max-block-size: 22rem; }
   .services-grid, .repair-case, .process-grid { grid-template-columns: minmax(0, 1fr); }
   .process-grid { --process-node: 3.125rem; }
   .process-step { display: grid; grid-template-columns: var(--process-node) minmax(0, 1fr); gap: var(--space-2); }

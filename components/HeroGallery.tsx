@@ -1,26 +1,12 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
 import { preload } from "react-dom";
 import { usePreferences } from "@/components/Preferences";
-import { AppIcon } from "@/components/ui/AppIcon";
 import { AutomotivePhoto } from "@/components/ui/AutomotivePhoto";
-import { GlassButton } from "@/components/ui/Button";
 import { heroPhotos } from "@/data/photos";
 
-const interval = 6500;
-const heroSizes = "(max-width: 767px) 94vw, (max-width: 1279px) 46vw, 575px";
-const motionQuery = "(prefers-reduced-motion: reduce)";
-
-function subscribeToMotion(notify: () => void) {
-  const media = window.matchMedia(motionQuery);
-  media.addEventListener("change", notify);
-  return () => media.removeEventListener("change", notify);
-}
-
-const prefersReducedMotion = () => window.matchMedia(motionQuery).matches;
-const deferRotationUntilHydrated = () => true;
+const heroSizes = "(max-width: 879px) min(94vw, 600px), (max-width: 1280px) 49vw, 600px";
 
 export function HeroGallery() {
   const firstPhoto = heroPhotos[0].asset;
@@ -32,57 +18,66 @@ export function HeroGallery() {
   }
   const { t } = usePreferences();
   const copy = t.home.hero.gallery;
-  const [index, setIndex] = useState(0);
-  const [rotation, setRotation] = useState<boolean | null>(null);
-  const [hovered, setHovered] = useState(false);
-  const reducedMotion = useSyncExternalStore(subscribeToMotion, prefersReducedMotion, deferRotationUntilHydrated);
-  const rotating = rotation ?? !reducedMotion;
-  const autoAdvance = rotating && !hovered;
+  const [{ index, previous }, setSlide] = useState({ index: 0, previous: -1 });
 
-  useEffect(() => {
-    if (!autoAdvance) return;
-    const timer = window.setInterval(() => {
-      if (!document.hidden) setIndex((current) => (current + 1) % heroPhotos.length);
-    }, interval);
-    return () => window.clearInterval(timer);
-  }, [autoAdvance]);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
-  function changePhoto(step: number) {
-    setRotation(false);
-    setIndex((current) => (current + step + heroPhotos.length) % heroPhotos.length);
+  function selectPhoto(next: number) {
+    setSlide((slide) => slide.index === next ? slide : { previous: slide.index, index: next });
   }
 
-  const { asset, product, angle } = heroPhotos[index];
-  const title = t.catalog.titles[product];
-  const view = copy.angles[angle];
-  const rotationLabel = rotating ? copy.pause : copy.play;
+  function relativePhoto(step: number, from = index) {
+    return (from + step + heroPhotos.length) % heroPhotos.length;
+  }
+
+  const title = copy.categories[heroPhotos[index].category];
 
   return (
-    <figure className="hero-visual" aria-label={copy.label}
-      onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
-      onPointerLeave={(event) => { if (event.pointerType === "mouse") setHovered(false); }}
-      onFocusCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget) && !event.target.hasAttribute("data-rotation-control")) {
-          setRotation(false);
-        }
-      }}>
-      <AutomotivePhoto photo={{ ...asset, alt: title + " · " + view }}
-        sizes={heroSizes} priority={index === 0} />
-      <figcaption className="hero-gallery-bar">
-        <span className="hero-gallery-caption" aria-live={autoAdvance ? "off" : "polite"} aria-atomic="true">
+    <figure className="hero-visual" aria-label={copy.label}>
+      <div className="hero-gallery-stage"
+        onTouchStart={(event) => {
+          const point = event.touches[0];
+          touchStart.current = event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null;
+        }}
+        onTouchCancel={() => { touchStart.current = null; }}
+        onTouchEnd={(event) => {
+          const start = touchStart.current;
+          touchStart.current = null;
+          if (!start || event.touches.length) return;
+          const dx = event.changedTouches[0].clientX - start.x;
+          const dy = event.changedTouches[0].clientY - start.y;
+          if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.4) selectPhoto(relativePhoto(dx < 0 ? 1 : -1));
+        }}>
+        {[previous, index].filter((slide) => slide >= 0).map((slide) => {
+          const { asset, category } = heroPhotos[slide];
+          const outgoing = slide === previous;
+          return (
+            <div key={asset.src} className="hero-gallery-slide" aria-hidden={outgoing}>
+              <AutomotivePhoto photo={{ ...asset, alt: copy.categories[category] }}
+                sizes={heroSizes} priority={previous === -1} />
+            </div>
+          );
+        })}
+      </div>
+      <figcaption className="hero-gallery-caption">
+        <div aria-live="polite" aria-atomic="true">
           <strong>{title}</strong>
-          <span>{view} · {index + 1}/{heroPhotos.length}</span>
-        </span>
-        <span className="hero-gallery-controls">
-          <GlassButton variant="glass" size="icon" aria-label={rotationLabel} title={rotationLabel} data-rotation-control
-            onClick={() => setRotation(!rotating)}><AppIcon icon={rotating ? Pause : Play} /></GlassButton>
-          <GlassButton variant="glass" size="icon" aria-label={copy.previous} title={copy.previous} onClick={() => changePhoto(-1)}>
-            <AppIcon icon={ChevronLeft} />
-          </GlassButton>
-          <GlassButton variant="glass" size="icon" aria-label={copy.next} title={copy.next} onClick={() => changePhoto(1)}>
-            <AppIcon icon={ChevronRight} />
-          </GlassButton>
-        </span>
+          <p>{copy.descriptions[heroPhotos[index].category]}</p>
+        </div>
+        <div className="hero-gallery-dots" role="group" aria-label={copy.label}>
+          {heroPhotos.map(({ asset, category }, slide) => (
+            <button key={asset.src} type="button" aria-current={slide === index ? "true" : undefined}
+              aria-label={copy.showPhoto + " " + (slide + 1) + " · " + copy.categories[category]}
+              onClick={() => selectPhoto(slide)}
+              onKeyDown={(event) => {
+                if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                event.preventDefault();
+                const next = relativePhoto(event.key === "ArrowRight" ? 1 : -1, slide);
+                event.currentTarget.parentElement?.querySelectorAll("button")[next]?.focus();
+                selectPhoto(next);
+              }} />
+          ))}
+        </div>
       </figcaption>
     </figure>
   );
