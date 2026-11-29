@@ -2,7 +2,7 @@ import { expect, test } from "./map-fixture";
 import { business } from "../data/business.config";
 import { messages } from "../i18n/messages";
 
-test("la vista 3D recupera la inclinación desde la vista general sin movimiento", async ({ page }) => {
+test("el mapa de calles vuelve al taller desde la vista general con movimiento reducido", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/es/#ubicacion");
   const map = page.locator(".map-shell");
@@ -15,16 +15,11 @@ test("la vista 3D recupera la inclinación desde la vista general sin movimiento
     return { x: bounds.left - frame.left, y: bounds.top - frame.top };
   });
 
-  const topView = map.getByRole("button", { name: messages.es.views.aerial });
-  await expect(topView).toBeEnabled({ timeout: 15000 });
-  await topView.click();
   await map.getByRole("button", { name: messages.es.map.overview }).click();
   // MapLibre draws DOM markers on its next render, after the immediate camera change.
   await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   const topPosition = await position();
-  const oblique = map.getByRole("button", { name: messages.es.views.oblique });
-  await oblique.click();
-  await expect(oblique).toHaveAttribute("aria-pressed", "true");
+  await map.getByRole("button", { name: messages.es.map.reset, exact: true }).click();
   await expect.poll(async () => {
     const next = await position();
     return Math.hypot(next.x - topPosition.x, next.y - topPosition.y);

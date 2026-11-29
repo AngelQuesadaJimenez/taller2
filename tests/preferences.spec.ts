@@ -35,7 +35,8 @@ for (const locale of locales) {
       }
       await expect(page.getByRole("heading", { name: t.home.repairs })).toBeVisible();
       await expect(page.getByRole("button", { name: t.map.rotate })).toBeVisible({ timeout: 15000 });
-      await expect(page.getByRole("button", { name: t.views.oblique })).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByText(t.map.streetMap, { exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: t.views.aerial, exact: true })).toHaveCount(0);
       await expect(page.getByRole("link", { name: t.directions.waze, exact: true })).toBeVisible();
       await expect(page.getByLabel(t.form.name, { exact: true })).toBeVisible();
       const footer = page.getByRole("contentinfo");
@@ -65,7 +66,7 @@ test("las preferencias conservan el mapa, el formulario y el ancla al cambiar y 
   });
   await page.goto("/es/#ubicacion");
   await expect(page.getByRole("button", { name: es.map.rotate })).toBeVisible({ timeout: 15000 });
-  await page.getByRole("button", { name: es.views.aerial }).click();
+  await expect(page.getByText(es.map.streetMap, { exact: true })).toBeVisible();
   const canvas = page.locator(".maplibregl-canvas");
   await canvas.evaluate((node) => node.setAttribute("data-test-persist", "yes"));
   await page.getByLabel(es.form.name, { exact: true }).fill("Ana Pérez");
@@ -99,7 +100,7 @@ test("las preferencias conservan el mapa, el formulario y el ancla al cambiar y 
   await expect(page).toHaveTitle(/^Alternators and starters/);
   await expect(canvas).toHaveAttribute("data-test-persist", "yes");
   await expect(canvas).toHaveAttribute("aria-label", en.map.region);
-  await expect(page.getByRole("button", { name: en.views.aerial })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(en.map.streetMap, { exact: true })).toBeVisible();
   await expect(page.getByLabel(en.form.name, { exact: true })).toHaveValue("Ana Pérez");
   await expect(page.getByLabel(en.form.intent, { exact: true })).toHaveValue("reparacion");
   await expect(page.getByLabel(en.form.part, { exact: true })).toHaveValue("arrancador");

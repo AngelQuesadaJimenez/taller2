@@ -189,17 +189,15 @@ test("la leyenda del mapa abre y cierra con el teclado", async ({ page }) => {
   await expect(legend).toBeHidden();
 });
 
-test("la ortofoto carga y los controles cambian cámara y base sin recrear el mapa", async ({ page }) => {
+test("el mapa de calles carga con atribución y sus controles conservan el lienzo", async ({ page }) => {
   test.setTimeout(60000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const errors: string[] = [];
-  const imagery: string[] = [];
+  const aerialRequests: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => { if (message.type() === "error") errors.push(message.text() + " " + message.location().url); });
-  page.on("response", (response) => {
-    if (response.url().includes("/Ortofoto1k/wms") && response.ok() && response.headers()["content-type"]?.startsWith("image/")) {
-      imagery.push(response.url());
-    }
+  page.on("request", (request) => {
+    if (request.url().includes("snitcr.go.cr")) aerialRequests.push(request.url());
   });
   await page.goto("/#ubicacion");
   await expect.poll(async () => {
@@ -209,7 +207,7 @@ test("la ortofoto carga y los controles cambian cámara y base sin recrear el ma
   }).toBeTruthy();
   const infoPanel = page.locator(".location-info");
   const mapShell = page.locator(".map-shell");
-  await expect(mapShell.getByRole("button", { name: messages.es.views.oblique })).toBeVisible();
+  await expect(mapShell.getByRole("group", { name: messages.es.map.views })).toHaveCount(0);
   await expect(infoPanel.locator("details[open]")).toHaveCount(0);
   await infoPanel.getByText(messages.es.map.contactHours, { exact: true }).click();
   await expect(infoPanel.locator('a[href="tel:+50689391999"]')).toBeVisible();
@@ -221,20 +219,11 @@ test("la ortofoto carga y los controles cambian cámara y base sin recrear el ma
     first.length !== second.length || first.some((value, index) => value !== second[index]);
   const turn = page.getByRole("button", { name: "Girar mapa" });
   await expect(turn).toBeVisible({ timeout: 15000 });
-  await expect.poll(() => imagery.length).toBeGreaterThan(0);
-  await expect(page.getByRole("link", { name: /IGN \/ Registro Nacional/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /OpenMapTiles/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /OpenStreetMap/ })).toBeVisible();
   const mapElement = await canvas.elementHandle();
-  const renderBefore = await screenshot();
-  await page.getByRole("button", { name: "Vista superior" }).click();
-  await expect(page.getByRole("button", { name: "Vista superior" })).toHaveAttribute("aria-pressed", "true");
-  await expect.poll(async () => differs(await screenshot(), renderBefore)).toBeTruthy();
   const beforeRotation = await screenshot();
   await turn.click();
   await expect.poll(async () => differs(await screenshot(), beforeRotation)).toBeTruthy();
-  await page.getByRole("button", { name: "Vista 3D" }).click();
-  await expect(page.getByRole("button", { name: "Vista 3D" })).toHaveAttribute("aria-pressed", "true");
 
   const beforeZoom = await screenshot();
   await page.getByRole("button", { name: "Acercar", exact: true }).focus();
@@ -253,8 +242,6 @@ test("la ortofoto carga y los controles cambian cámara y base sin recrear el ma
   await page.getByRole("button", { name: "Mostrar referencias" }).click();
   await expect(marker).toBeVisible();
 
-  await page.getByRole("button", { name: "Calles", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Calles", exact: true })).toHaveAttribute("aria-pressed", "true");
   expect(await canvas.evaluate((element, previous) => element === previous, mapElement)).toBe(true);
   const expand = page.getByRole("button", { name: "Ver mapa más grande" });
   await expand.click();
@@ -288,6 +275,7 @@ test("la ortofoto carga y los controles cambian cámara y base sin recrear el ma
       })).toBeTruthy();
     }
   }
+  expect(aerialRequests).toEqual([]);
   expect(errors).toEqual([]);
 });
 
@@ -343,18 +331,18 @@ test("el mapa de calles se recupera si las teselas llegan después del aviso", a
   }
 });
 
-test("la ortofoto avisa si fallan teselas nuevas de un mapa ya cargado", async ({ page }) => {
+test("el mapa de calles avisa si fallan teselas nuevas de un mapa ya cargado", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/es/#ubicacion");
-  await expect(page.getByRole("button", { name: messages.es.views.oblique })).toBeEnabled({ timeout: 15000 });
-  await page.route("https://geos1.snitcr.go.cr/**", (route) => route.fulfill({
+  await expect(page.getByRole("button", { name: messages.es.map.zoomOut, exact: true })).toBeEnabled({ timeout: 15000 });
+  await page.route(tilePattern, (route) => route.fulfill({
     status: 503,
     headers: { "access-control-allow-origin": "*" },
     body: "Unavailable",
   }));
   const zoomOut = page.getByRole("button", { name: messages.es.map.zoomOut, exact: true });
   await Promise.all([
-    page.waitForResponse((response) => response.url().includes("/Ortofoto1k/wms") && response.status() === 503),
+    page.waitForResponse((response) => response.url().startsWith("https://tile.openstreetmap.org/") && response.status() === 503),
     (async () => {
       for (let step = 0; step < 4; step += 1) await zoomOut.click();
     })(),
@@ -375,16 +363,12 @@ test("la caída del proveedor plano deja la dirección y permite reintentar", as
   await expect(page.locator(".leaflet-tile-loaded").first()).toBeVisible({ timeout: 12000 });
 });
 
-test("si falla la imagen aérea se ofrece la cartografía de calles", async ({ page }) => {
-  await page.route("https://geos1.snitcr.go.cr/**", (route) => route.abort());
-  const failedTile = page.waitForEvent("requestfailed", request => request.url().startsWith("https://geos1.snitcr.go.cr/"));
+test("si las calles no cargan, sigue disponible la navegación externa", async ({ page }) => {
+  await page.route(tilePattern, (route) => route.abort());
   await page.goto("/es/#ubicacion");
-  await page.locator(".map-shell").scrollIntoViewIfNeeded();
-  await failedTile;
-  await expect(page.getByRole("link", { name: "Abrir en Waze" })).toBeVisible();
-  const notice = page.getByText(/imagen aérea no está disponible|mapa 3D no pudo cargar/);
-  await expect(notice).toBeVisible({ timeout: 18000 });
-  await expect(page.getByRole("link", { name: /OpenStreetMap/ }).first()).toBeVisible();
+  await expect(page.getByText(messages.es.map.unavailable, { exact: true })).toBeVisible({ timeout: 25000 });
+  await expect(page.getByRole("link", { name: messages.es.directions.waze, exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: messages.es.map.osm, exact: true })).toBeVisible();
 });
 
 test("la geolocalización solo se solicita tras activar el botón y respeta el permiso", async ({ page, context }) => {

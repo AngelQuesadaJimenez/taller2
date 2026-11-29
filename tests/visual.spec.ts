@@ -94,7 +94,7 @@ for (const width of [390, 1440]) {
         const section = id === "pie" ? page.getByRole("contentinfo") : page.locator("#" + id);
         await section.evaluate((node) => node.scrollIntoView({ block: "start" }));
         if (id === "ubicacion") {
-          await expect(section.getByRole("button", { name: messages.es.views.oblique })).toBeEnabled({ timeout: 15_000 });
+          await expect(section.getByRole("button", { name: messages.es.map.rotate })).toBeEnabled({ timeout: 15_000 });
         }
         await section.locator("img").evaluateAll(async (images) => {
           const visible = (images as HTMLImageElement[]).filter((img) => {
