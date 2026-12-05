@@ -1,3 +1,4 @@
+import { openNavigation } from "./header-navigation";
 import { existsSync } from "node:fs";
 import type { Locator, TestInfo } from "@playwright/test";
 import { messages } from "../i18n/messages";
@@ -30,7 +31,6 @@ for (const width of [320, 360, 375, 390, 428, 768, 1024, 1280, 1440, 1920]) {
 
     const header = page.getByRole("banner");
     const navigation = header.getByRole("navigation", { name: messages.es.nav.main });
-    await expect(navigation.getByRole("link", { name: messages.es.nav.labels.contacto })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const heroPhoto = page.locator(".hero-visual img");
     await expect.poll(() => heroPhoto.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
@@ -38,6 +38,12 @@ for (const width of [320, 360, 375, 390, 428, 768, 1024, 1280, 1440, 1920]) {
       await verifyAppearance(header.locator(".header-glass"), `encabezado-${width}.png`, testInfo);
     }
 
+    await openNavigation(page);
+    const whatsapp = header.getByRole("link", { name: "WhatsApp", exact: true });
+    await expect(whatsapp).toHaveText("");
+    await expect(whatsapp.locator("img")).toBeVisible();
+    await expect(whatsapp).toHaveAttribute("href", /^https:\/\/wa\.me\/50689391999\?/);
+    await expect(navigation.getByRole("link", { name: messages.es.nav.labels.contacto })).toBeVisible();
     const language = header.locator('[data-preference="language"]');
     await language.click();
     const english = header.getByRole("button", { name: "English", exact: true });
@@ -45,6 +51,7 @@ for (const width of [320, 360, 375, 390, 428, 768, 1024, 1280, 1440, 1920]) {
     await english.focus();
     await page.keyboard.press("Escape");
     await expect(language).toBeFocused();
+    if (await header.locator(".mobile-nav-toggle").isVisible()) await page.keyboard.press("Escape");
 
     const service = page.locator("#servicios .service-card").first();
     await expect(service.getByRole("button")).toBeVisible();

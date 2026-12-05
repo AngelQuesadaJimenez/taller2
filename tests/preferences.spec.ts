@@ -1,3 +1,4 @@
+import { openNavigation } from "./header-navigation";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./map-fixture";
 import AxeBuilder from "@axe-core/playwright";
@@ -24,6 +25,7 @@ for (const locale of locales) {
       await expect(page.locator("html")).toHaveCSS("color-scheme", theme);
       await expect(page.locator("body")).toHaveCSS("background-color", theme === "light" ? "rgb(238, 243, 248)" : "rgb(11, 16, 23)");
       await expect(page.locator(".hero-actions .button--primary")).toHaveCSS("background-color", theme === "light" ? "rgb(217, 119, 6)" : "rgb(245, 158, 11)");
+      await openNavigation(page);
       for (const name of ["language", "theme"] as const) {
         await expect(preferenceButton(page, name)).toHaveCount(1);
         await expect(preferenceButton(page, name)).toBeInViewport({ ratio: 1 });
@@ -47,6 +49,8 @@ for (const locale of locales) {
       const url = await page.locator("#inicio").getByRole("link", { name: t.common.consult }).getAttribute("href");
       expect(new URL(url!).searchParams.get("text")).toContain(t.whatsapp.greeting);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+      const toggle = page.locator(".mobile-nav-toggle");
+      if (await toggle.isVisible()) await toggle.click();
       const audit = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
       expect(audit.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })) }))).toEqual([]);
       expect(errors).toEqual([]);
@@ -74,6 +78,7 @@ test("las preferencias conservan el mapa, el formulario y el ancla al cambiar y 
   await page.getByLabel(es.form.part, { exact: true }).selectOption("arrancador");
   const language = preferenceButton(page, "language");
   const languageOptions = page.locator(".language-options");
+  await openNavigation(page);
   await expect(language).toHaveText("ES");
   await expect(language).toHaveAccessibleName(es.common.language + " · ES");
   await expect(language.locator(".language-flag")).toHaveCSS("background-image", /\/flags\/cr\.svg/);
@@ -128,6 +133,7 @@ test("las preferencias conservan el mapa, el formulario y el ancla al cambiar y 
   await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
   expect(await page.evaluate((key) => localStorage.getItem(key), localeKey)).toBe("en");
   expect(await page.evaluate((key) => localStorage.getItem(key), themeKey)).toBe("light");
+  await openNavigation(page);
   await theme.focus();
   await page.keyboard.press("Space");
   await expect(theme).toBeFocused();

@@ -1,3 +1,4 @@
+import { openNavigation } from "./header-navigation";
 import { type Locator, type Page, type TestInfo } from "@playwright/test";
 import { expect, test } from "./map-fixture";
 import { businessLocation } from "../data/business.config";
@@ -24,6 +25,7 @@ test.beforeEach(async ({ page, context }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/es/");
   await expect(page.locator('#contacto button[type="submit"]')).toBeEnabled();
+  await openNavigation(page);
 });
 
 async function record(info: TestInfo, start: number, actions: string[]) {

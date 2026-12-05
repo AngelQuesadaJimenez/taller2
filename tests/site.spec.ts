@@ -1,3 +1,4 @@
+import { openNavigation } from "./header-navigation";
 import { expect, test } from "./map-fixture";
 import AxeBuilder from "@axe-core/playwright";
 import { business, businessLocation } from "../data/business.config";
@@ -82,7 +83,7 @@ test("portada responsive, imágenes, navegación y carga diferida", async ({ pag
   await expect(instagram.locator("img")).toHaveAttribute("src", "/brands/instagram.png");
   if (testInfo.project.name === "móvil") await page.setViewportSize({ width: 320, height: 720 });
   const primaryNav = header.getByRole("navigation", { name: messages.es.nav.main });
-  await expect(header.getByRole("button", { name: /abrir menú|cerrar menú/i })).toHaveCount(0);
+  await openNavigation(page);
   for (const { id } of navigation) {
     const link = primaryNav.getByRole("link", { name: messages.es.nav.labels[id], exact: true });
     await expect(link).toHaveAttribute("href", "#" + id);
@@ -96,7 +97,7 @@ test("portada responsive, imágenes, navegación y carga diferida", async ({ pag
   await partsLink.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#repuestos$/);
-  await expect(partsLink).toHaveAttribute("aria-current", "location");
+  await expect(header.locator('a[href="#repuestos"]')).toHaveAttribute("aria-current", "location");
   expect(errors).toEqual([]);
 });
 
@@ -104,6 +105,7 @@ test("el submenú Glass se puede usar con teclado y lleva a la ficha elegida", a
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Principal" });
+  await openNavigation(page);
   const disclosure = nav.getByRole("button", { name: "Opciones de servicios" });
   await disclosure.focus();
   await page.keyboard.press("Enter");
@@ -131,7 +133,8 @@ test("el submenú Glass se puede usar con teclado y lleva a la ficha elegida", a
   await expect(page).not.toHaveURL(/#starters$/);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(disclosure).toBeFocused();
+  const trigger = testInfo.project.name === "móvil" ? page.locator(".mobile-nav-toggle") : disclosure;
+  await expect(trigger).toBeFocused();
   await expect(page.locator("a.whatsapp-bubble")).toBeVisible();
   await expect(page.locator("html")).not.toHaveCSS("overflow-y", "hidden");
 });
@@ -424,7 +427,9 @@ test("el formulario arma mensajes de compra y reparación y omite campos vacíos
   await expect(contact.getByRole("button", { name: messages.es.form.submit })).toBeEnabled();
   await expect(contact.locator(".contact-form")).toBeInViewport();
   await expect(page.locator(".whatsapp-bubble")).toBeHidden({ timeout: 12000 });
+  await openNavigation(page);
   await expect(page.locator(".header-whatsapp")).toBeVisible();
+  if (await page.locator(".mobile-nav-toggle").isVisible()) await page.keyboard.press("Escape");
   const viewport = page.viewportSize()!;
   if (viewport.width < 768) {
     await page.setViewportSize({ ...viewport, width: 480 });
