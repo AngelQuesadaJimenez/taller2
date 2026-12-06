@@ -204,12 +204,8 @@ main :where(section, article, div)[id] { scroll-margin-top: var(--space-2); }
   min-inline-size: 0;
 }
 .header-actions { grid-area: controls; justify-self: end; display: flex; align-items: center; gap: var(--space-1); }
-.header-whatsapp { padding-inline: var(--space-1); }
+.header-actions .header-whatsapp { inline-size: var(--control-height); min-inline-size: 44px; min-block-size: 44px; padding: 0; }
 .header-whatsapp .brand-icon { inline-size: var(--icon-regular); block-size: var(--icon-regular); }
-@media (min-width: 1141px) and (max-width: 1290px), (max-width: 600px) {
-  .header-whatsapp { inline-size: var(--control-height); padding: 0; }
-  .header-whatsapp-label { display: none; }
-}
 .nav-item { position: relative; display: flex; align-items: center; }
 .nav-link, .nav-dropdown button, .nav-disclosure {
   transition: color var(--duration) var(--easing), background var(--duration) var(--easing);
@@ -1031,6 +1027,52 @@ main :where(section, article, div)[id] { scroll-margin-top: var(--space-2); }
   .header-brand .brand-name { inline-size: auto; text-wrap: initial; }
 }
 
+.header-panel { display: contents; }
+.mobile-nav-toggle, .header-actions .mobile-theme-system { display: none; }
+@media (max-width: 960px) and (scripting: enabled) {
+  html:has(.header-inner--home) { --sticky-header-height: calc(var(--header-offset) + 54px); }
+  .header-inner--home {
+    min-height: 54px; padding: 4px 10px;
+    grid-template: "brand toggle" auto / minmax(0, 1fr) auto;
+  }
+  .header-brand .brand-logo { flex-direction: row; align-items: center; gap: .55rem; --brand-symbol-size: 3rem; --brand-name-size: .78rem; }
+  .header-brand { display: inline-flex; align-items: center; gap: .55rem; }
+  .header-brand .brand-name { display: none; }
+  .mobile-nav-toggle {
+    grid-area: toggle; display: grid; place-items: center;
+    width: 44px; height: 44px; color: var(--text); border-radius: var(--radius-small);
+  }
+  .mobile-nav-toggle:hover, .mobile-nav-toggle[aria-expanded="true"] { background: var(--glass-option); }
+  .site-header[data-retracted]:has(.mobile-nav-toggle):not(:has(:focus-visible, .header-panel[data-open="true"])) {
+    transform: translateY(calc(-100% - 2px));
+  }
+  .header-panel {
+    position: absolute; inset: calc(100% + 4px) 0 auto auto;
+    width: min(100%, 24rem); max-height: calc(100dvh - var(--sticky-header-height) - 1rem);
+    overflow-y: auto; overscroll-behavior: contain;
+    display: grid; grid-template-areas: "navigation" "controls"; grid-template-columns: minmax(0, 1fr); padding: .6rem; gap: .5rem;
+    background: var(--glass-elevated); backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border); border-radius: var(--radius-medium); box-shadow: var(--shadow-control);
+    opacity: 0; transform: translateY(-5px); visibility: hidden; pointer-events: none;
+  }
+  .header-panel[data-open="true"] { opacity: 1; transform: none; visibility: visible; pointer-events: auto; }
+  .header-panel .nav { display: grid; grid-template-columns: 1fr; padding: 0; margin: 0; border: 0; }
+  .header-panel .nav-item { flex-wrap: wrap; justify-content: stretch; }
+  .header-panel .nav-link { flex: 1; min-height: 44px; padding-inline: .75rem; }
+  .header-panel .nav-link[aria-current] { background: var(--glass-option); }
+  .header-panel .nav-link::after { inset: .75rem auto .75rem 0; height: auto; width: 2px; }
+  .header-panel .nav-disclosure { width: 44px; }
+  .header-panel .nav-item .nav-dropdown { position: static; transform: none; width: 100%; max-width: none; }
+  .header-panel .header-actions { justify-self: stretch; flex-wrap: wrap; justify-content: space-between; padding-top: .5rem; border-top: 1px solid var(--glass-border); }
+  .header-actions .mobile-theme-system { display: inline-flex; width: auto; padding-inline: .5rem; }
+  .mobile-theme-system[aria-pressed="true"] { border-color: var(--accent); }
+  .header-panel .language-options { inset: auto auto calc(100% + 4px) 0; transform: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header:has(.mobile-nav-toggle) { transition: transform 180ms ease-out; }
+    .header-panel { transition: opacity 160ms, transform 160ms, visibility 0s 160ms; }
+    .header-panel[data-open="true"] { transition: opacity 200ms, transform 200ms, visibility 0s; }
+  }
+}
 @screen mobile {
   .hero-content { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-5) var(--space-6); }
   .services-grid, .repair-case, .process-grid { grid-template-columns: minmax(0, 1fr); }
