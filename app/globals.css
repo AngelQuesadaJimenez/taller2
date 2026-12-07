@@ -1149,8 +1149,10 @@ main :where(section, article, div)[id] { scroll-margin-top: var(--space-2); }
 
 @media (min-width: 850px) {
   .reviews-panel:has(.review-score) { display: grid; grid-template-columns: 1fr auto; column-gap: var(--space-4); align-items: center; }
-  .reviews-panel .review-score { grid-column: 2; grid-row: 1 / span 2; }
+  .reviews-panel .review-summary-slot { grid-column: 2; grid-row: 1 / span 2; }
 }
 @media (max-width: 849px) {
   .reviews-panel .review-score { margin-top: 1rem; }
 }
+
+.review-summary-slot:empty { height: 0; }
