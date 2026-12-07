@@ -1037,7 +1037,7 @@ main :where(section, article, div)[id] { scroll-margin-top: var(--space-2); }
   }
   .header-brand .brand-logo { flex-direction: row; align-items: center; gap: .55rem; --brand-symbol-size: 3rem; --brand-name-size: .78rem; }
   .header-brand { display: inline-flex; align-items: center; gap: .55rem; }
-  .header-brand .brand-name { display: none; }
+  .header-inner--home .header-brand .brand-name { display: block; inline-size: auto; max-inline-size: 24ch; font-size: .85rem; line-height: 1.15; text-wrap: balance; }
   .mobile-nav-toggle {
     grid-area: toggle; display: grid; place-items: center;
     width: 44px; height: 44px; color: var(--text); border-radius: var(--radius-small);
@@ -1135,3 +1135,8 @@ main :where(section, article, div)[id] { scroll-margin-top: var(--space-2); }
 @keyframes icon-loading {
   to { transform: rotate(1turn); }
 }
+
+.reviews-section { padding-block: clamp(1.25rem, 3vw, 2.5rem); }
+.reviews-panel { padding: clamp(1rem, 3vw, 2.25rem); }
+.reviews-panel .section-heading { margin: 0; }
+.reviews-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }

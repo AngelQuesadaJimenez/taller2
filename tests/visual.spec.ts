@@ -38,7 +38,15 @@ for (const width of [320, 360, 375, 390, 428, 768, 1024, 1280, 1440, 1920]) {
       await verifyAppearance(header.locator(".header-glass"), `encabezado-${width}.png`, testInfo);
     }
 
+    const brand = header.locator(".header-brand .brand-name");
+    await expect(brand).toBeVisible();
+    await expect(brand).toHaveText("Alternadores y Arrancadores Río Segundo");
     await openNavigation(page);
+    await expect(brand).toBeVisible();
+    await expect(navigation.getByRole("link", { name: messages.es.nav.labels.resenas })).toHaveAttribute("href", "#resenas");
+    const reviews = page.locator("#resenas");
+    await expect(reviews.getByRole("link", { name: messages.es.reviews.read })).toHaveAttribute("href", /query_place_id=ChIJ6w1qy9b7oI8RstHn-q7W4DU$/);
+    await expect(reviews.getByRole("link", { name: messages.es.reviews.write })).toHaveAttribute("href", "https://search.google.com/local/writereview?placeid=ChIJ6w1qy9b7oI8RstHn-q7W4DU");
     const whatsapp = header.getByRole("link", { name: "WhatsApp", exact: true });
     await expect(whatsapp).toHaveText("");
     await expect(whatsapp.locator("img")).toBeVisible();

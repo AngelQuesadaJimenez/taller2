@@ -25,6 +25,7 @@
       "servicios": "Servicios",
       "repuestos": "Repuestos",
       "proceso": "Cómo trabajamos",
+      "resenas": "Reseñas",
       "ubicacion": "Ubicación",
       "contacto": "Contacto"
     },
@@ -32,6 +33,12 @@
     "services": "Opciones de servicios",
     "open": "Abrir menú",
     "close": "Cerrar menú"
+  },
+  "reviews": {
+    "title": "La experiencia de nuestros clientes",
+    "description": "Conocé las opiniones de quienes nos han visitado y compartí tu experiencia.",
+    "read": "Leer reseñas en Google",
+    "write": "Dejar una reseña en Google"
   },
   "footer": {
     "links": "Enlaces",

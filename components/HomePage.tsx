@@ -4,6 +4,7 @@ import { CommercialServices } from "@/components/Services";
 import { ServiceExperience } from "@/components/ServiceExperience";
 import { Process } from "@/components/Process";
 import { PaymentMethods } from "@/components/PaymentMethods";
+import { GoogleReviews } from "@/components/GoogleReviews";
 import { Repairs } from "@/components/Repairs";
 import { BusinessLocationSection } from "@/components/location/BusinessLocationSection";
 import { Contact } from "@/components/Contact";
@@ -20,6 +21,7 @@ export function HomePage() {
           <CommercialServices />
           <Process />
           <Repairs />
+          <GoogleReviews />
           <PaymentMethods />
           <BusinessLocationSection />
           <Contact />
