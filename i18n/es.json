@@ -35,10 +35,13 @@
     "close": "Cerrar menú"
   },
   "reviews": {
-    "title": "La experiencia de nuestros clientes",
+    "title": "Reseñas de Google",
     "description": "Conocé las opiniones de quienes nos han visitado y compartí tu experiencia.",
-    "read": "Leer reseñas en Google",
-    "write": "Dejar una reseña en Google"
+    "read": "Ver reseñas en Google",
+    "write": "Escribir una reseña",
+    "average": "{rating} de 5",
+    "singular": "{count} valoración",
+    "plural": "{count} valoraciones"
   },
   "footer": {
     "links": "Enlaces",

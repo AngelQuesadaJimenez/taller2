@@ -1140,3 +1140,17 @@ main :where(section, article, div)[id] { scroll-margin-top: var(--space-2); }
 .reviews-panel { padding: clamp(1rem, 3vw, 2.25rem); }
 .reviews-panel .section-heading { margin: 0; }
 .reviews-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+
+.review-stars { display: flex; gap: .2rem; color: var(--accent); }
+.review-stars span { position: relative; display: inline-flex; }
+.review-stars svg + svg { position: absolute; inset: 0; }
+.review-score { display: grid; gap: .4rem; }
+.review-score strong { font-size: 2rem; }
+
+@media (min-width: 850px) {
+  .reviews-panel:has(.review-score) { display: grid; grid-template-columns: 1fr auto; column-gap: var(--space-4); align-items: center; }
+  .reviews-panel .review-score { grid-column: 2; grid-row: 1 / span 2; }
+}
+@media (max-width: 849px) {
+  .reviews-panel .review-score { margin-top: 1rem; }
+}
