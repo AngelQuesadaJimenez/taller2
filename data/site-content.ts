@@ -6,6 +6,7 @@ export const navigation = [
   { id: "servicios" },
   { id: "repuestos" },
   { id: "proceso" },
+  { id: "resenas" },
   { id: "ubicacion" },
   { id: "contacto" },
 ] as const;

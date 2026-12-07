@@ -25,6 +25,7 @@
       "servicios": "Services",
       "repuestos": "Parts",
       "proceso": "How We Work",
+      "resenas": "Reviews",
       "ubicacion": "Location",
       "contacto": "Contact"
     },
@@ -32,6 +33,15 @@
     "services": "Service options",
     "open": "Open menu",
     "close": "Close menu"
+  },
+  "reviews": {
+    "title": "Google Reviews",
+    "description": "Read what customers have shared about their visit and tell us about yours.",
+    "read": "View reviews on Google",
+    "write": "Write a review",
+    "average": "{rating} out of 5",
+    "singular": "{count} rating",
+    "plural": "{count} ratings"
   },
   "footer": {
     "links": "Links",

@@ -7,6 +7,8 @@ export type PaymentBrandImages = Readonly<Record<"light" | "dark", {
 const district = "Río Segundo";
 const tradeName = "Alternadores y Arrancadores " + district;
 
+export const reviewPlaceId = "ChIJ6w1qy9b7oI8RstHn-q7W4DU";
+
 export type Coordinates = readonly [latitude: number, longitude: number];
 
 export interface Landmark {
